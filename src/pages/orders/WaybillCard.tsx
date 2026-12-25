@@ -67,6 +67,9 @@ export default function WaybillCard({ order, onChanged }: Props) {
               {waybill.afterpayment > 0 ? `${waybill.afterpayment.toFixed(2)} ₴` : 'немає'}
             </Descriptions.Item>
             <Descriptions.Item label="Доставка">{waybill.deliveryCost.toFixed(2)} ₴, платить покупець</Descriptions.Item>
+            {waybill.customerNotifiedAt && (
+              <Descriptions.Item label="Лист покупцю">{new Date(waybill.customerNotifiedAt).toLocaleString('uk-UA')}</Descriptions.Item>
+            )}
             {waybill.estimatedDelivery && <Descriptions.Item label="Прибуде">{waybill.estimatedDelivery}</Descriptions.Item>}
           </Descriptions>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>

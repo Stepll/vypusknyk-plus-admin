@@ -8,6 +8,7 @@ export interface Waybill {
   statusCode: number
   status: string
   statusUpdatedAt: string | null
+  customerNotifiedAt?: string | null
   createdAt: string
 }
 

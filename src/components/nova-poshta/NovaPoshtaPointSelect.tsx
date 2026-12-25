@@ -37,7 +37,7 @@ function Lookup<T extends { ref: string; name: string }>({ id, search, minLength
     timer.current = setTimeout(async () => {
       try {
         const found = await search(value)
-        if (request === last.current) { setItems(found); setHint('Нічого не знайдено') }
+        if (request === last.current) { setItems(found); setHint(minLength ? 'Нічого не знайдено. Пишіть назву українською' : 'Нічого не знайдено') }
       } catch (e) {
         if (request === last.current) setHint(e instanceof Error ? e.message : 'Нова Пошта не відповідає')
       }

@@ -768,6 +768,8 @@ src/
 
 **Накладна Нової Пошти**: `pages/orders/WaybillCard.tsx` у деталях замовлення (створити, етикетка, оновити статус, видалити), `api/waybills.ts`. Відправник, вид післяплати й перевірка ключа: `pages/settings/NovaPoshtaSenderCard.tsx`. Пошук міста й відділення: `components/nova-poshta/NovaPoshtaPointSelect.tsx`. `apiFetch` кидає помилку з текстом від сервера, його можна показувати користувачу.
 
+Тригер `parcel_refused` («Покупець не забрав посилку») налаштовується в `NotificationsPage`.
+
 ## Правила ID
 
 **Всі ID завжди `bigint`**: DB: `BIGINT` | Backend C#: `long` | Frontend TypeScript: `number`

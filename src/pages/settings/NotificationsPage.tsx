@@ -50,6 +50,15 @@ const TRIGGER_VARS: Record<string, { key: string; label: string }[]> = {
     { key: 'deliveryMethod', label: 'Метод доставки' },
     { key: 'adminName', label: 'Адмін' },
   ],
+  parcel_refused: [
+    { key: 'orderNumber', label: 'Номер замовлення' },
+    { key: 'orderUrl', label: 'Посилання на замовлення' },
+    { key: 'waybillNumber', label: 'Номер накладної' },
+    { key: 'parcelStatus', label: 'Статус посилки' },
+    { key: 'customerName', label: "Ім'я клієнта" },
+    { key: 'customerPhone', label: 'Телефон' },
+    { key: 'total', label: 'Сума' },
+  ],
   new_user: [
     { key: 'fullName', label: "Ім'я" },
     { key: 'userUrl', label: 'Посилання на користувача' },
@@ -421,6 +430,12 @@ export default function NotificationsPage() {
         displayName: s.name,
         config: configMap.get(`order_status_changed:${s.name}`),
       })),
+    },
+    {
+      key: 'parcel_refused',
+      triggerType: 'parcel_refused',
+      displayName: 'Покупець не забрав посилку',
+      config: configMap.get('parcel_refused'),
     },
     {
       key: 'new_user',
