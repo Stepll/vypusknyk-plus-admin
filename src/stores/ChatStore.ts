@@ -6,6 +6,7 @@ import { authStore } from './AuthStore'
 import { notificationsStore } from './NotificationsStore'
 
 const HUB_URL = `${import.meta.env.VITE_API_URL ?? 'http://localhost:5272'}/hubs/chat`
+const MAX_RETRY_DELAY = 30_000
 
 class ChatStore {
   conversations: ChatConversationListItem[] = []
@@ -16,6 +17,8 @@ class ChatStore {
   loading = false
 
   private connection: signalR.HubConnection | null = null
+  // Mounted chat panels; messages count as read only while one is on screen
+  private visiblePanels = 0
 
   constructor() {
     makeAutoObservable(this)
@@ -35,61 +38,77 @@ class ChatStore {
     return this.conversations.find(c => c.id === this.activeConversationId) ?? null
   }
 
-  async connect(token: string) {
-    if (this.connection?.state === signalR.HubConnectionState.Connected) return
+  connect() {
+    if (this.connection || !authStore.token) return
 
     const conn = new signalR.HubConnectionBuilder()
-      .withUrl(HUB_URL, { accessTokenFactory: () => token })
-      .withAutomaticReconnect()
+      .withUrl(HUB_URL, { accessTokenFactory: () => authStore.token ?? '' })
       .build()
 
     conn.on('ReceiveMessage', (msg: ChatMessageDto) => {
-      runInAction(() => {
-        const existing = this.messages.get(msg.conversationId) ?? []
-        this.messages.set(msg.conversationId, [...existing, msg])
-      })
+      if (this.connection !== conn) return
+      this.addMessages(msg.conversationId, [msg])
+      if (msg.senderType === 'User' && msg.conversationId === this.activeConversationId && this.visiblePanels > 0) {
+        void this.markRead(msg.conversationId)
+      }
     })
 
     conn.on('ConversationUpdated', (conversation: ChatConversationListItem) => {
+      if (this.connection !== conn) return
       runInAction(() => {
-        const idx = this.conversations.findIndex(c => c.id === conversation.id)
-        if (idx >= 0) {
-          this.conversations[idx] = conversation
-        } else {
-          this.conversations.unshift(conversation)
-        }
-        this.conversations = [...this.conversations].sort((a, b) =>
-          new Date(b.lastMessageAt ?? 0).getTime() - new Date(a.lastMessageAt ?? 0).getTime()
-        )
+        this.conversations = [conversation, ...this.conversations.filter(c => c.id !== conversation.id)]
+          .sort((a, b) => new Date(b.lastMessageAt ?? 0).getTime() - new Date(a.lastMessageAt ?? 0).getTime())
       })
     })
 
     conn.on('ReceiveAdminNotification', (notification) => {
-      notificationsStore.handlePush(notification)
+      if (this.connection === conn) notificationsStore.handlePush(notification)
     })
 
-    conn.onreconnected(() => runInAction(() => { this.isConnected = true }))
-    conn.onclose(() => runInAction(() => { this.isConnected = false }))
-
-    await conn.start()
-    runInAction(() => {
-      this.connection = conn
-      this.isConnected = true
+    conn.onclose(() => {
+      if (this.connection !== conn) return
+      runInAction(() => { this.isConnected = false })
+      void this.start(conn, true)
     })
 
-    // Everyone connects for notifications; only the chat role may read conversations
-    if (authStore.canOpen('chats')) await this.loadConversations()
+    this.connection = conn
+    void this.start(conn, false)
   }
 
-  async disconnect() {
-    await this.connection?.stop()
-    runInAction(() => {
-      this.connection = null
-      this.isConnected = false
-    })
+  // Runs on the first connect and after every lost connection: the server forgets
+  // the joined conversation, and messages may have been missed meanwhile
+  private async start(conn: signalR.HubConnection, isReconnect: boolean) {
+    for (let delay = 1000; this.connection === conn; delay = Math.min(delay * 2, MAX_RETRY_DELAY)) {
+      try {
+        if (conn.state === signalR.HubConnectionState.Disconnected) await conn.start()
+        if (this.connection !== conn) return
+        runInAction(() => { this.isConnected = conn.state === signalR.HubConnectionState.Connected })
+
+        if (isReconnect) void notificationsStore.load()
+        // Everyone connects for notifications; only the chat role may read conversations
+        if (authStore.canOpen('chats')) {
+          await this.loadConversations()
+          if (this.activeConversationId) await this.loadConversation(this.activeConversationId)
+        }
+        return
+      } catch {
+        if (!authStore.token) return
+        await new Promise(resolve => setTimeout(resolve, delay))
+      }
+    }
   }
 
-  async loadConversations() {
+  disconnect() {
+    const conn = this.connection
+    this.connection = null
+    this.isConnected = false
+    this.conversations = []
+    this.messages.clear()
+    this.activeConversationId = null
+    conn?.stop().catch(() => {})
+  }
+
+  private async loadConversations() {
     this.loading = true
     try {
       const data = await api.getConversations()
@@ -100,29 +119,51 @@ class ChatStore {
   }
 
   async openConversation(id: number) {
-    runInAction(() => { this.activeConversationId = id })
+    this.activeConversationId = id
+    // While offline this happens after the reconnect
+    if (this.isConnected) await this.loadConversation(id)
+  }
 
+  // Always reloads: a conversation opened earlier may have missed messages
+  private async loadConversation(id: number) {
     await this.connection?.invoke('JoinConversation', id)
-
-    if (!this.messages.has(id)) {
-      const msgs = await api.getConversationMessages(id)
-      runInAction(() => { this.messages.set(id, msgs) })
-    }
-
-    await this.connection?.invoke('MarkRead', id)
-    runInAction(() => {
-      const conv = this.conversations.find(c => c.id === id)
-      if (conv) conv.unreadCount = 0
-    })
+    this.addMessages(id, await api.getConversationMessages(id))
+    if (this.visiblePanels > 0) await this.markRead(id)
   }
 
   async sendMessage(text: string) {
-    if (!this.activeConversationId || !text.trim()) return
-    await this.connection?.invoke('SendMessage', this.activeConversationId, text)
+    if (!this.connection || !this.activeConversationId || !this.isConnected) {
+      throw new Error("Немає зв'язку з чатом")
+    }
+    await this.connection.invoke('SendMessage', this.activeConversationId, text)
   }
 
   setWidgetOpen(open: boolean) {
     this.isWidgetOpen = open
+  }
+
+  panelShown() {
+    this.visiblePanels++
+    if (this.activeConversationId && this.isConnected) void this.markRead(this.activeConversationId)
+  }
+
+  panelHidden() {
+    this.visiblePanels--
+  }
+
+  private addMessages(conversationId: number, incoming: ChatMessageDto[]) {
+    const byId = new Map((this.messages.get(conversationId) ?? []).map(m => [m.id, m]))
+    incoming.forEach(m => byId.set(m.id, m))
+    this.messages.set(conversationId, [...byId.values()].sort((a, b) => a.id - b.id))
+  }
+
+  // The server answers with ConversationUpdated, which resets the counter
+  private async markRead(id: number) {
+    try {
+      await this.connection?.invoke('MarkRead', id)
+    } catch {
+      // Stays unread and is marked after the next reconnect
+    }
   }
 }
 

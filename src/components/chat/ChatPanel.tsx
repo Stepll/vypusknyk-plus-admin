@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { observer } from 'mobx-react-lite'
-import { Input, Badge, Avatar, Empty, Spin, Button } from 'antd'
+import { Input, Badge, Avatar, Empty, Spin, Button, message } from 'antd'
 import { SendOutlined, UserOutlined, MessageOutlined } from '@ant-design/icons'
 import { chatStore } from '../../stores/ChatStore'
 import type { ChatConversationListItem } from '../../api/chat'
@@ -11,16 +11,31 @@ interface Props {
 
 const ChatPanel = observer(({ compact = false }: Props) => {
   const [input, setInput] = useState('')
+  const [sending, setSending] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [chatStore.activeMessages.length])
 
+  useEffect(() => {
+    chatStore.panelShown()
+    return () => chatStore.panelHidden()
+  }, [])
+
+  const canSend = !!input.trim() && chatStore.isConnected && !sending
+
   const handleSend = async () => {
-    if (!input.trim()) return
-    await chatStore.sendMessage(input.trim())
-    setInput('')
+    if (!canSend) return
+    setSending(true)
+    try {
+      await chatStore.sendMessage(input.trim())
+      setInput('')
+    } catch {
+      message.error('Повідомлення не надіслано. Спробуйте ще раз.')
+    } finally {
+      setSending(false)
+    }
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -50,7 +65,9 @@ const ChatPanel = observer(({ compact = false }: Props) => {
             conv={conv}
             active={chatStore.activeConversationId === conv.id}
             compact={compact}
-            onClick={() => chatStore.openConversation(conv.id)}
+            onClick={() => {
+              chatStore.openConversation(conv.id).catch(() => message.error('Не вдалося завантажити розмову'))
+            }}
           />
         ))}
       </div>
@@ -125,6 +142,12 @@ const ChatPanel = observer(({ compact = false }: Props) => {
               <div ref={messagesEndRef} />
             </div>
 
+            {!chatStore.isConnected && (
+              <div role="status" style={{ padding: '6px 20px', fontSize: 12, color: '#b45309', background: '#fffbeb', flexShrink: 0 }}>
+                Встановлюємо зв'язок…
+              </div>
+            )}
+
             {/* Інпут */}
             <div style={{
               padding: compact ? '8px 10px' : '12px 20px',
@@ -138,6 +161,7 @@ const ChatPanel = observer(({ compact = false }: Props) => {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
+                maxLength={2000}
                 placeholder="Написати повідомлення..."
                 size={compact ? 'small' : 'middle'}
                 style={{ borderRadius: 20 }}
@@ -147,7 +171,7 @@ const ChatPanel = observer(({ compact = false }: Props) => {
                 icon={<SendOutlined />}
                 size={compact ? 'small' : 'middle'}
                 onClick={handleSend}
-                disabled={!input.trim()}
+                disabled={!canSend}
                 style={{ borderRadius: 20, background: '#4f46e5', border: 'none' }}
               />
             </div>

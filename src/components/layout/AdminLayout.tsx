@@ -205,9 +205,8 @@ const AdminLayout = observer(() => {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    const token = authStore.token
-    if (token) {
-      chatStore.connect(token)
+    if (authStore.token) {
+      chatStore.connect()
       notificationsStore.load()
     }
     return () => { chatStore.disconnect() }

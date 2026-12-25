@@ -179,14 +179,15 @@ function EditableField({
   }, [editing])
 
   const save = async () => {
-    if (draft === (value ?? '')) { setEditing(false); return }
+    if (draft.trim() === (value ?? '')) { setEditing(false); return }
     setSaving(true)
     try {
-      const updated = await patchUserInfo(userId, { [field]: draft })
-      onUpdate(updated)
+      const updated = await patchUserInfo(userId, { [field]: draft.trim() })
+      // The server leaves empty fields out of the answer, so a cleared phone must be set here
+      onUpdate({ ...updated, phone: updated.phone ?? null })
       setEditing(false)
-    } catch {
-      message.error('Не вдалося зберегти')
+    } catch (e) {
+      message.error(e instanceof Error ? e.message : 'Не вдалося зберегти')
     } finally {
       setSaving(false)
     }
@@ -203,6 +204,7 @@ function EditableField({
         onChange={e => setDraft(e.target.value)}
         onPressEnter={save}
         onKeyDown={e => e.key === 'Escape' && cancel()}
+        placeholder={field === 'phone' ? '+380XXXXXXXXX' : undefined}
         style={{ flex: 1 }}
         disabled={saving}
       />

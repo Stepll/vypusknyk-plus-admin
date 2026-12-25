@@ -74,7 +74,7 @@ src/
 │   ├── DeliveryStore.ts   # MobX — deliveries, suppliers, delivery details Map, filters
 │   ├── ChatStore.ts       # MobX singleton — SignalR connection; conversations[], messages Map<id,msgs[]>,
 │   │                      # activeConversationId, isWidgetOpen, unreadCount (computed)
-│   │                      # connect(token), disconnect(), loadConversations(), openConversation(id),
+│   │                      # connect(), disconnect(), openConversation(id),
 │   │                      # sendMessage(text), setWidgetOpen(open)
 │   │                      # SignalR також слухає 'ReceiveAdminNotification' → notificationsStore.handlePush(n)
 │   └── NotificationsStore.ts  # MobX singleton — unreadCount (observable), notifications[]
@@ -115,7 +115,7 @@ src/
 │       └── AdminLayout.tsx  # Sider з вкладеним меню + Header + Content (Outlet)
 │                            # Меню фільтрується за role.pages (SuperAdmin бачить все)
 │                            # Header показує тег ролі поруч з ім'ям адміна
-│                            # useEffect → chatStore.connect(token) при монтуванні; cleanup disconnect()
+│                            # useEffect → chatStore.connect() при монтуванні; cleanup disconnect()
 │                            # Рендерить <FloatingChat /> перед закриваючим </Layout>
 ├── constants/
 │   ├── ribbonRules.ts       # RibbonColor, Font, RIBBON_COLORS, FONTS, PRINT_TYPES, MATERIALS (без disabled логіки — правила в БД)
@@ -764,11 +764,13 @@ src/
 - `ChatPanel` — shared компонент; ліва панель = список розмов (Avatar + ім'я + preview + unread badge); права панель = повідомлення + textarea input
 - `FloatingChat` — `useLocation()` → `if (pathname === '/chats') return null`; overlay 520px wide; кнопка expand → `navigate('/chats')`; singleton `chatStore` використовується одночасно ChatsPage і FloatingChat
 - `ChatsPage` — `margin: '0 -28px -24px'` для ChatPanel щоб притиснути до країв сторінки
-- `chatStore.connect(token)` викликається в `AdminLayout` `useEffect` при монтуванні; `chatStore.unreadCount` — computed (sum unread по conversations)
+- `chatStore.connect()` викликається в `AdminLayout` `useEffect` при монтуванні; `chatStore.unreadCount` — computed (sum unread по conversations)
 
 **Накладна Нової Пошти**: `pages/orders/WaybillCard.tsx` у деталях замовлення (створити, етикетка, оновити статус, видалити), `api/waybills.ts`. Відправник, вид післяплати й перевірка ключа: `pages/settings/NovaPoshtaSenderCard.tsx`. Пошук міста й відділення: `components/nova-poshta/NovaPoshtaPointSelect.tsx`. `apiFetch` кидає помилку з текстом від сервера, його можна показувати користувачу.
 
 Тригер `parcel_refused` («Покупець не забрав посилку») налаштовується в `NotificationsPage`.
+
+**Чат після обриву**: `ChatStore.start()` під'єднується знову, входить у відкриту розмову і довантажує пропущене. Повідомлення стають прочитаними, лише коли панель чату на екрані (`panelShown`/`panelHidden`).
 
 ## Правила ID
 
