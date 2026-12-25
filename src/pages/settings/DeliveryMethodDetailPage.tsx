@@ -1,45 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  Button, Card, Switch, Input, Select, Table, message, Spin, Tag, Popconfirm, Tooltip, Collapse,
+  Button, Card, Switch, Input, Select, Table, message, Spin, Tag, Popconfirm, Collapse,
 } from 'antd'
 import {
-  ArrowLeftOutlined, PlusOutlined, DeleteOutlined, SaveOutlined, InfoCircleOutlined,
+  ArrowLeftOutlined, PlusOutlined, DeleteOutlined, SaveOutlined,
 } from '@ant-design/icons'
 import { getDeliveryMethod, updateDeliveryMethod } from '../../api/deliveryMethods'
 import type { DeliveryMethodResponse, DeliveryCheckoutField } from '../../api/types'
 
 type FieldKey = keyof DeliveryCheckoutField
-
-const NP_CITY_EXAMPLE = JSON.stringify({
-  modelName: 'Address',
-  calledMethod: 'searchSettlements',
-  searchParam: 'CityName',
-  dataPath: 'data[0].Addresses',
-  labelKey: 'Present',
-  refKey: 'DeliveryCityRef',
-})
-
-const NP_WAREHOUSE_EXAMPLE = JSON.stringify({
-  modelName: 'Address',
-  calledMethod: 'getWarehouses',
-  searchParam: 'FindByString',
-  dataPath: 'data',
-  labelKey: 'Description',
-  refKey: 'Ref',
-  dependsOn: 'city',
-  dependsOnParam: 'CityRef',
-})
-
-const OPTIONS_JSON_TOOLTIP = (
-  <div style={{ maxWidth: 360, fontSize: 12 }}>
-    <div style={{ marginBottom: 6 }}>Конфіг для селекту (Nova Poshta):</div>
-    <div style={{ marginBottom: 4 }}><b>Місто:</b></div>
-    <pre style={{ fontSize: 11, margin: '0 0 8px', whiteSpace: 'pre-wrap' }}>{NP_CITY_EXAMPLE}</pre>
-    <div style={{ marginBottom: 4 }}><b>Відділення:</b></div>
-    <pre style={{ fontSize: 11, margin: 0, whiteSpace: 'pre-wrap' }}>{NP_WAREHOUSE_EXAMPLE}</pre>
-  </div>
-)
 
 function newField(): DeliveryCheckoutField {
   return { key: '', label: '', type: 'input', required: false, isEnabled: true, optionsJson: '' }
@@ -58,7 +28,6 @@ export default function DeliveryMethodDetailPage() {
   const [saving, setSaving] = useState(false)
 
   const [isEnabled, setIsEnabled] = useState(false)
-  const [apiUrl, setApiUrl] = useState('')
   const [apiKey, setApiKey] = useState('')
   const [extraSettings, setExtraSettings] = useState('{}')
   const [fields, setFields] = useState<DeliveryCheckoutField[]>([])
@@ -69,11 +38,8 @@ export default function DeliveryMethodDetailPage() {
         setMethod(m)
         setIsEnabled(m.isEnabled)
         const obj = parseSettings(m.settings)
-        setApiUrl(String(obj.apiUrl ?? ''))
-        setApiKey(String(obj.apiKey ?? ''))
         const rest = { ...obj }
         delete rest.apiUrl
-        delete rest.apiKey
         setExtraSettings(Object.keys(rest).length ? JSON.stringify(rest, null, 2) : '{}')
         setFields(m.checkoutFields)
       })
@@ -93,19 +59,17 @@ export default function DeliveryMethodDetailPage() {
     let extra: Record<string, unknown> = {}
     try { extra = JSON.parse(extraSettings) } catch { message.error('Некоректний JSON в додаткових налаштуваннях'); return }
 
-    const merged: Record<string, unknown> = {}
-    if (apiUrl) merged.apiUrl = apiUrl
-    if (apiKey) merged.apiKey = apiKey
-    Object.assign(merged, extra)
 
     setSaving(true)
     try {
       const updated = await updateDeliveryMethod(Number(id), {
         isEnabled,
-        settings: JSON.stringify(merged),
+        settings: JSON.stringify(extra),
+        apiKey: apiKey.trim() || undefined,
         checkoutFields: fields,
       })
       setMethod(updated)
+      setApiKey('')
       message.success('Збережено')
     } catch {
       message.error('Помилка збереження')
@@ -166,26 +130,6 @@ export default function DeliveryMethodDetailPage() {
           size="small"
           checked={f.required}
           onChange={v => updateField(i, 'required', v)}
-        />
-      ),
-    },
-    {
-      title: (
-        <span>
-          Options JSON{' '}
-          <Tooltip title={OPTIONS_JSON_TOOLTIP} overlayStyle={{ maxWidth: 420 }}>
-            <InfoCircleOutlined style={{ color: '#8c8c8c', cursor: 'pointer' }} />
-          </Tooltip>
-        </span>
-      ),
-      key: 'optionsJson',
-      render: (_: unknown, f: DeliveryCheckoutField, i: number) => (
-        <Input
-          size="small"
-          value={f.optionsJson}
-          placeholder={f.type === 'select' ? '{"modelName":"Address","calledMethod":"..."}' : '—'}
-          onChange={e => updateField(i, 'optionsJson', e.target.value)}
-          disabled={f.type !== 'select'}
         />
       ),
     },
@@ -252,22 +196,18 @@ export default function DeliveryMethodDetailPage() {
         extra={<span style={{ color: '#8c8c8c', fontSize: 12 }}>Ключі для інтеграції з службою доставки</span>}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 12, color: '#8c8c8c', marginBottom: 4 }}>API URL</div>
-              <Input
-                value={apiUrl}
-                onChange={e => setApiUrl(e.target.value)}
-                placeholder="https://api.novaposhta.ua/v2.0/json/"
-              />
+          <div style={{ maxWidth: 480 }}>
+            <div style={{ fontSize: 12, color: '#8c8c8c', marginBottom: 4 }}>
+              API-ключ {method.hasApiKey ? <Tag color="green">збережено</Tag> : <Tag>не задано</Tag>}
             </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 12, color: '#8c8c8c', marginBottom: 4 }}>API Key</div>
-              <Input.Password
-                value={apiKey}
-                onChange={e => setApiKey(e.target.value)}
-                placeholder="Ключ API"
-              />
+            <Input.Password
+              value={apiKey}
+              onChange={e => setApiKey(e.target.value)}
+              placeholder={method.hasApiKey ? 'Введіть новий ключ, щоб замінити поточний' : 'Ключ API'}
+              autoComplete="new-password"
+            />
+            <div style={{ fontSize: 12, color: '#8c8c8c', marginTop: 4 }}>
+              Ключ зберігається лише на сервері й ніде не показується.
             </div>
           </div>
 

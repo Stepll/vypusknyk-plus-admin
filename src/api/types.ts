@@ -137,12 +137,15 @@ export interface DeliveryMethodResponse {
   slug: string
   isEnabled: boolean
   settings: string
+  hasApiKey: boolean
   checkoutFields: DeliveryCheckoutField[]
 }
 
 export interface UpdateDeliveryMethodRequest {
   isEnabled: boolean
   settings: string
+  /** Omit to keep the stored key */
+  apiKey?: string
   checkoutFields: DeliveryCheckoutField[]
 }
 
