@@ -1,6 +1,6 @@
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5272'
 
-export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
+async function request(path: string, options?: RequestInit): Promise<Response> {
   const token = localStorage.getItem('admin_token')
 
   const isFormData = options?.body instanceof FormData
@@ -20,8 +20,20 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
     throw new Error('Unauthorized')
   }
 
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
+  if (!res.ok) {
+    const body = await res.json().catch(() => null) as { message?: string } | null
+    throw new Error(body?.message || `${res.status} ${res.statusText}`)
+  }
 
+  return res
+}
+
+export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
+  const res = await request(path, options)
   if (res.status === 204) return undefined as T
   return res.json()
+}
+
+export async function apiFetchBlob(path: string): Promise<Blob> {
+  return (await request(path)).blob()
 }

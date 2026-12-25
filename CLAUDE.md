@@ -766,6 +766,8 @@ src/
 - `ChatsPage` — `margin: '0 -28px -24px'` для ChatPanel щоб притиснути до країв сторінки
 - `chatStore.connect(token)` викликається в `AdminLayout` `useEffect` при монтуванні; `chatStore.unreadCount` — computed (sum unread по conversations)
 
+**Накладна Нової Пошти**: `pages/orders/WaybillCard.tsx` у деталях замовлення (створити, етикетка, оновити статус, видалити), `api/waybills.ts`. Відправник, вид післяплати й перевірка ключа: `pages/settings/NovaPoshtaSenderCard.tsx`. Пошук міста й відділення: `components/nova-poshta/NovaPoshtaPointSelect.tsx`. `apiFetch` кидає помилку з текстом від сервера, його можна показувати користувачу.
+
 ## Правила ID
 
 **Всі ID завжди `bigint`**: DB: `BIGINT` | Backend C#: `long` | Frontend TypeScript: `number`

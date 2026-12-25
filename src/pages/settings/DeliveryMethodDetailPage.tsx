@@ -7,6 +7,7 @@ import {
   ArrowLeftOutlined, PlusOutlined, DeleteOutlined, SaveOutlined,
 } from '@ant-design/icons'
 import { getDeliveryMethod, updateDeliveryMethod } from '../../api/deliveryMethods'
+import NovaPoshtaSenderCard, { type NovaPoshtaConfig } from './NovaPoshtaSenderCard'
 import type { DeliveryMethodResponse, DeliveryCheckoutField } from '../../api/types'
 
 type FieldKey = keyof DeliveryCheckoutField
@@ -29,6 +30,7 @@ export default function DeliveryMethodDetailPage() {
 
   const [isEnabled, setIsEnabled] = useState(false)
   const [apiKey, setApiKey] = useState('')
+  const [novaPoshta, setNovaPoshta] = useState<NovaPoshtaConfig>({ sender: {}, afterpayment: 'money' })
   const [extraSettings, setExtraSettings] = useState('{}')
   const [fields, setFields] = useState<DeliveryCheckoutField[]>([])
 
@@ -40,6 +42,14 @@ export default function DeliveryMethodDetailPage() {
         const obj = parseSettings(m.settings)
         const rest = { ...obj }
         delete rest.apiUrl
+        if (m.slug === 'nova-poshta') {
+          setNovaPoshta({
+            sender: (obj.sender as NovaPoshtaConfig['sender']) ?? {},
+            afterpayment: obj.afterpayment === 'control' ? 'control' : 'money',
+          })
+          delete rest.sender
+          delete rest.afterpayment
+        }
         setExtraSettings(Object.keys(rest).length ? JSON.stringify(rest, null, 2) : '{}')
         setFields(m.checkoutFields)
       })
@@ -58,7 +68,10 @@ export default function DeliveryMethodDetailPage() {
   async function handleSave() {
     let extra: Record<string, unknown> = {}
     try { extra = JSON.parse(extraSettings) } catch { message.error('Некоректний JSON в додаткових налаштуваннях'); return }
-
+    if (method?.slug === 'nova-poshta') {
+      if (novaPoshta.sender.cityName && !novaPoshta.sender.warehouseRef) { message.error('Оберіть відділення відправника'); return }
+      extra = { ...extra, ...novaPoshta }
+    }
 
     setSaving(true)
     try {
@@ -230,6 +243,10 @@ export default function DeliveryMethodDetailPage() {
           />
         </div>
       </Card>
+
+      {method.slug === 'nova-poshta' && (
+        <NovaPoshtaSenderCard value={novaPoshta} hasApiKey={method.hasApiKey} onChange={setNovaPoshta} />
+      )}
 
       {/* Checkout Fields */}
       <Card

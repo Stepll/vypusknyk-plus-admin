@@ -1,3 +1,5 @@
+import type { Waybill } from './waybills'
+
 export interface PagedResponse<T> {
   items: T[]
   total: number
@@ -86,7 +88,8 @@ export interface AdminOrder {
   payment: string
   paymentMethodName: string
   recipient: { fullName: string; phone: string }
-  delivery: { method: string; methodName: string; city: string | null; warehouse: string | null; postalCode: string | null }
+  delivery: { method: string; methodName: string; city: string | null; warehouse: string | null; postalCode: string | null; cityRef: string | null; warehouseRef: string | null }
+  waybill: Waybill | null
   items: AdminOrderItem[]
   promotionDiscount: number
   promotionName: string | null

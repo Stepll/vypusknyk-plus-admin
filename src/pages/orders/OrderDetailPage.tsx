@@ -7,6 +7,7 @@ import {
   ArrowLeftOutlined, ShoppingOutlined, DownOutlined, RightOutlined,
 } from '@ant-design/icons'
 import { getOrder, updateOrderStatus } from '../../api/orders'
+import WaybillCard from './WaybillCard'
 import { getOrderStatuses } from '../../api/orderStatuses'
 import type { AdminOrder, AdminOrderItem, BadgeCustomization, CertificateCustomization, NamesData, RibbonCustomization, OrderStatusResponse } from '../../api/types'
 
@@ -14,11 +15,6 @@ const DELIVERY_LABELS: Record<string, string> = {
   'nova-poshta': 'Нова Пошта',
   'ukrposhta':   'Укрпошта',
   'pickup':      'Самовивіз',
-}
-
-const PAYMENT_LABELS: Record<string, string> = {
-  Cod:    'Накладний платіж',
-  Online: 'Онлайн',
 }
 
 const PRINT_LABELS: Record<string, string> = {
@@ -214,6 +210,8 @@ export default function OrderDetailPage() {
     }
   }
 
+  const reload = async () => setOrder(await getOrder(Number(id)))
+
   if (loading) {
     return <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}><Spin size="large" /></div>
   }
@@ -388,13 +386,15 @@ export default function OrderDetailPage() {
             </Descriptions>
           </Card>
 
+          {order.delivery.method === 'nova-poshta' && <WaybillCard order={order} onChanged={reload} />}
+
           <Card
             style={{ borderRadius: 12 }}
             title={<span style={{ fontSize: 14, fontWeight: 600 }}>Оплата</span>}
           >
             <Descriptions column={1} size="small" styles={{ label: { color: '#8c8c8c' } }}>
               <Descriptions.Item label="Метод">
-                {PAYMENT_LABELS[order.payment] ?? order.payment}
+                {order.paymentMethodName || order.payment}
               </Descriptions.Item>
               {order.comment && (
                 <Descriptions.Item label="Коментар">{order.comment}</Descriptions.Item>
