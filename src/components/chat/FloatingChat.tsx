@@ -3,13 +3,14 @@ import { Badge, Button, Tooltip } from 'antd'
 import { MessageOutlined, CloseOutlined, ExpandAltOutlined } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { chatStore } from '../../stores/ChatStore'
+import { authStore } from '../../stores/AuthStore'
 import ChatPanel from './ChatPanel'
 
 const FloatingChat = observer(() => {
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
-  if (pathname === '/chats') return null
+  if (pathname === '/chats' || !authStore.canOpen('chats')) return null
 
   return (
     <>

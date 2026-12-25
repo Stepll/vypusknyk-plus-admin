@@ -50,7 +50,7 @@ export default function MaterialsPage() {
     setDrawerOpen(true)
   }
 
-  const openEdit = (m: RibbonMaterialResponse) => {
+  function openEdit(m: RibbonMaterialResponse) {
     setEditing(m)
     form.setFieldsValue(m)
     setDrawerOpen(true)

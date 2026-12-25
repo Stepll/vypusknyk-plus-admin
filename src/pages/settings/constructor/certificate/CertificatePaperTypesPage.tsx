@@ -44,7 +44,7 @@ export default function CertificatePaperTypesPage() {
   useEffect(() => { load() }, [])
 
   const openCreate = () => { setEditing(null); form.setFieldsValue(EMPTY); setDrawerOpen(true) }
-  const openEdit = (t: CertificatePaperTypeResponse) => { setEditing(t); form.setFieldsValue(t); setDrawerOpen(true) }
+  function openEdit(t: CertificatePaperTypeResponse) { setEditing(t); form.setFieldsValue(t); setDrawerOpen(true) }
 
   const handleSave = async () => {
     const vals = await form.validateFields()

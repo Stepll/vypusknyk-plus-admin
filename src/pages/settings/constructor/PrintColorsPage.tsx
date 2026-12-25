@@ -53,7 +53,7 @@ export default function PrintColorsPage() {
     setDrawerOpen(true)
   }
 
-  const openEdit = (c: RibbonPrintColorResponse) => {
+  function openEdit(c: RibbonPrintColorResponse) {
     setEditing(c)
     form.setFieldsValue(c)
     setDrawerOpen(true)

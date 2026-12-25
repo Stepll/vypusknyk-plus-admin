@@ -29,6 +29,39 @@ export interface RibbonCustomization {
   designName: string
 }
 
+export interface BadgeCustomization {
+  sizeLabel: string
+  topText: string
+  bottomText: string
+  photoUrl: string | null
+  textColorHex: string
+  fontSize: number
+  fontSlug: string
+  comment: string
+  designName: string
+  namesTextPosition: string
+  names: string[]
+}
+
+export interface CertificateCustomization {
+  templateName: string
+  paperTypeName: string
+  orientation: string
+  title: string
+  bodyText: string
+  organization: string
+  year: string
+  signerName: string
+  signerTitle: string
+  signer2Name: string
+  signer2Title: string
+  additionalText: string
+  fontFamily: string
+  comment: string
+  designName: string
+  names: string[]
+}
+
 export interface AdminOrderItem {
   id: number
   name: string
@@ -36,6 +69,8 @@ export interface AdminOrderItem {
   price: number
   namesData: NamesData | null
   ribbonCustomization: RibbonCustomization | null
+  badgeCustomization?: BadgeCustomization | null
+  certificateCustomization?: CertificateCustomization | null
 }
 
 export interface AdminOrder {

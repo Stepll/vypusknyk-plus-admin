@@ -66,7 +66,7 @@ export default function FontsPage() {
     setDrawerOpen(true)
   }
 
-  const openEdit = (f: RibbonFontResponse) => {
+  function openEdit(f: RibbonFontResponse) {
     setEditing(f)
     form.setFieldsValue({ ...f, importUrl: f.importUrl ?? null })
     setDrawerOpen(true)

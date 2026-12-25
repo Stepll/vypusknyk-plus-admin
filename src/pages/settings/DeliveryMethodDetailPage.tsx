@@ -71,7 +71,9 @@ export default function DeliveryMethodDetailPage() {
         const obj = parseSettings(m.settings)
         setApiUrl(String(obj.apiUrl ?? ''))
         setApiKey(String(obj.apiKey ?? ''))
-        const { apiUrl: _u, apiKey: _k, ...rest } = obj
+        const rest = { ...obj }
+        delete rest.apiUrl
+        delete rest.apiKey
         setExtraSettings(Object.keys(rest).length ? JSON.stringify(rest, null, 2) : '{}')
         setFields(m.checkoutFields)
       })

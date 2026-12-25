@@ -50,7 +50,7 @@ export default function BadgeSizesPage() {
     setDrawerOpen(true)
   }
 
-  const openEdit = (s: BadgeSizeResponse) => {
+  function openEdit(s: BadgeSizeResponse) {
     setEditing(s)
     form.setFieldsValue(s)
     setDrawerOpen(true)

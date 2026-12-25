@@ -29,6 +29,10 @@ class AuthStore {
     return this.admin?.role?.pages ?? []
   }
 
+  canOpen(pageKey: string) {
+    return this.isSuperAdmin || this.allowedPages.includes(pageKey)
+  }
+
   async login(email: string, password: string) {
     this.loading = true
     this.error = null

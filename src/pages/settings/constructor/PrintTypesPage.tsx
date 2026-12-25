@@ -50,7 +50,7 @@ export default function PrintTypesPage() {
     setDrawerOpen(true)
   }
 
-  const openEdit = (t: RibbonPrintTypeResponse) => {
+  function openEdit(t: RibbonPrintTypeResponse) {
     setEditing(t)
     form.setFieldsValue(t)
     setDrawerOpen(true)

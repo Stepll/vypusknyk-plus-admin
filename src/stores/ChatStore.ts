@@ -2,6 +2,7 @@ import { makeAutoObservable, runInAction } from 'mobx'
 import * as signalR from '@microsoft/signalr'
 import * as api from '../api/chat'
 import type { ChatConversationListItem, ChatMessageDto } from '../api/chat'
+import { authStore } from './AuthStore'
 import { notificationsStore } from './NotificationsStore'
 
 const HUB_URL = `${import.meta.env.VITE_API_URL ?? 'http://localhost:5272'}/hubs/chat`
@@ -76,7 +77,8 @@ class ChatStore {
       this.isConnected = true
     })
 
-    await this.loadConversations()
+    // Everyone connects for notifications; only the chat role may read conversations
+    if (authStore.canOpen('chats')) await this.loadConversations()
   }
 
   async disconnect() {

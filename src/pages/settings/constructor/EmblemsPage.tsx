@@ -84,7 +84,7 @@ export default function EmblemsPage() {
     setDrawerOpen(true)
   }
 
-  const openEdit = (e: RibbonEmblemResponse) => {
+  function openEdit(e: RibbonEmblemResponse) {
     setEditing(e)
     form.setFieldsValue(e)
     setDrawerOpen(true)

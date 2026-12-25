@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   Button, Card, Col, Row, Select, Tag, Spin, message, Descriptions,
@@ -8,7 +8,7 @@ import {
 } from '@ant-design/icons'
 import { getOrder, updateOrderStatus } from '../../api/orders'
 import { getOrderStatuses } from '../../api/orderStatuses'
-import type { AdminOrder, AdminOrderItem, NamesData, RibbonCustomization, OrderStatusResponse } from '../../api/types'
+import type { AdminOrder, AdminOrderItem, BadgeCustomization, CertificateCustomization, NamesData, RibbonCustomization, OrderStatusResponse } from '../../api/types'
 
 const DELIVERY_LABELS: Record<string, string> = {
   'nova-poshta': 'Нова Пошта',
@@ -46,15 +46,63 @@ function RibbonDetails({ rc }: { rc: RibbonCustomization }) {
     rc.comment      && ['Коментар',          rc.comment],
   ].filter(Boolean) as [string, string][]
 
+  return <DetailRows rows={rows} />
+}
+
+function DetailRows({ rows }: { rows: [string, string | undefined][] }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 16px', padding: '10px 0 4px' }}>
-      {rows.map(([label, value]) => (
-        <>
-          <span key={`l-${label}`} style={{ color: '#8c8c8c', fontSize: 13, whiteSpace: 'nowrap' }}>{label}:</span>
-          <span key={`v-${label}`} style={{ fontSize: 13 }}>{value}</span>
-        </>
+      {rows.filter(([, value]) => value).map(([label, value]) => (
+        <Fragment key={label}>
+          <span style={{ color: '#8c8c8c', fontSize: 13, whiteSpace: 'nowrap' }}>{label}:</span>
+          <span style={{ fontSize: 13, whiteSpace: 'pre-wrap' }}>{value}</span>
+        </Fragment>
       ))}
     </div>
+  )
+}
+
+function BadgeDetails({ bc }: { bc: BadgeCustomization }) {
+  return (
+    <>
+      <DetailRows rows={[
+        ['Дизайн', bc.designName],
+        ['Розмір', bc.sizeLabel],
+        ['Текст зверху', bc.topText],
+        ['Текст знизу', bc.bottomText],
+        ['Колір тексту', bc.textColorHex],
+        ['Шрифт', `${bc.fontSlug}, ${bc.fontSize}`],
+        ['Імена', bc.names?.join('\n')],
+        ['Місце імені', bc.names?.length ? (bc.namesTextPosition === 'top' ? 'Зверху' : 'Знизу') : ''],
+        ['Коментар', bc.comment],
+      ]} />
+      {bc.photoUrl && (
+        <a href={bc.photoUrl} download={`badge-${bc.designName}`}>
+          <img src={bc.photoUrl} alt="Фото для значка" style={{ maxWidth: 160, maxHeight: 160, borderRadius: 8, margin: '6px 0' }} />
+        </a>
+      )}
+    </>
+  )
+}
+
+function CertificateDetails({ cc }: { cc: CertificateCustomization }) {
+  return (
+    <DetailRows rows={[
+      ['Дизайн', cc.designName],
+      ['Шаблон', cc.templateName],
+      ['Папір', cc.paperTypeName],
+      ['Орієнтація', cc.orientation === 'landscape' ? 'Альбомна' : 'Книжкова'],
+      ['Заголовок', cc.title],
+      ['Текст', cc.bodyText],
+      ['Від кого', cc.organization],
+      ['Рік', cc.year],
+      ['Підписант', [cc.signerName, cc.signerTitle].filter(Boolean).join(', ')],
+      ['2-й підписант', [cc.signer2Name, cc.signer2Title].filter(Boolean).join(', ')],
+      ['Додатковий текст', cc.additionalText],
+      ['Шрифт', cc.fontFamily],
+      ['Імена', cc.names?.join('\n')],
+      ['Коментар', cc.comment],
+    ]} />
   )
 }
 
@@ -80,7 +128,7 @@ function NamesDetails({ nd }: { nd: NamesData }) {
 
 function OrderItemRow({ item }: { item: AdminOrderItem }) {
   const [expanded, setExpanded] = useState(false)
-  const hasDetails = !!(item.ribbonCustomization || item.namesData)
+  const hasDetails = !!(item.ribbonCustomization || item.badgeCustomization || item.certificateCustomization || item.namesData)
   const subtotal = item.quantity * item.price
 
   return (
@@ -99,7 +147,7 @@ function OrderItemRow({ item }: { item: AdminOrderItem }) {
         )}
         <div style={{ flex: 1, fontSize: 14 }}>
           {item.name}
-          {item.ribbonCustomization && (
+          {(item.ribbonCustomization || item.badgeCustomization || item.certificateCustomization) && (
             <Tag color="green" style={{ marginLeft: 8, fontSize: 11 }}>Конструктор</Tag>
           )}
           {item.namesData && (
@@ -123,6 +171,8 @@ function OrderItemRow({ item }: { item: AdminOrderItem }) {
           borderRadius: 8, padding: '4px 12px',
         }}>
           {item.ribbonCustomization && <RibbonDetails rc={item.ribbonCustomization} />}
+          {item.badgeCustomization && <BadgeDetails bc={item.badgeCustomization} />}
+          {item.certificateCustomization && <CertificateDetails cc={item.certificateCustomization} />}
           {item.namesData && <NamesDetails nd={item.namesData} />}
         </div>
       )}

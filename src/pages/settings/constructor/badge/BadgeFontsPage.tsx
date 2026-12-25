@@ -45,7 +45,7 @@ export default function BadgeFontsPage() {
   useEffect(() => { load() }, [])
 
   const openCreate = () => { setEditing(null); form.setFieldsValue(EMPTY); setDrawerOpen(true) }
-  const openEdit = (f: BadgeFontResponse) => { setEditing(f); form.setFieldsValue(f); setDrawerOpen(true) }
+  function openEdit(f: BadgeFontResponse) { setEditing(f); form.setFieldsValue(f); setDrawerOpen(true) }
 
   const handleSave = async () => {
     const vals = await form.validateFields()

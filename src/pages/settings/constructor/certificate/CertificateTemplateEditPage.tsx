@@ -7,7 +7,8 @@ import type {
   CertificateTemplateResponse, CertificateZoneKey,
   CertificateOrientationLayout, CertificateLayoutConfig,
 } from '../../../../api/types'
-import CertificateZoneEditor, { ZONE_LABELS } from './CertificateZoneEditor'
+import CertificateZoneEditor from './CertificateZoneEditor'
+import { ZONE_LABELS } from '../../../../constants/certificateZones'
 import { CANVAS_LANDSCAPE, CANVAS_PORTRAIT } from '../../../../constants/certificateLayout'
 
 const DEFAULT_LANDSCAPE: CertificateOrientationLayout = {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Layout, Menu, Button, Avatar, Tag } from 'antd'
+import { Layout, Menu, Button, Avatar, Tag, Result } from 'antd'
 import {
   DashboardOutlined, ShoppingCartOutlined, AppstoreOutlined, TeamOutlined,
   LogoutOutlined, HeartOutlined, CrownOutlined, InboxOutlined, HistoryOutlined,
@@ -9,7 +9,7 @@ import {
   PrinterOutlined, FontSizeOutlined, PictureOutlined, ApartmentOutlined, BellOutlined,
   PercentageOutlined, GiftOutlined, TrophyOutlined, SlidersOutlined,
 } from '@ant-design/icons'
-import { useNavigate, useLocation, Outlet } from 'react-router-dom'
+import { Navigate, useNavigate, useLocation, Outlet } from 'react-router-dom'
 import { observer } from 'mobx-react-lite'
 import { authStore } from '../../stores/AuthStore'
 import { chatStore } from '../../stores/ChatStore'
@@ -190,6 +190,16 @@ function filterMenuItems(items: MenuItem[], pages: string[], isSuperAdmin: boole
   }, [])
 }
 
+const flattenMenu = (items: MenuItem[]): MenuItem[] =>
+  items.flatMap(item => item.children ? flattenMenu(item.children) : [item])
+
+const PAGES = flattenMenu(ALL_MENU_ITEMS)
+
+// The API enforces the same rules; this only avoids opening a page full of errors
+function pageKeyFor(pathname: string): string | undefined {
+  return PAGES.find(p => p.key === '/' ? pathname === '/' : pathname === p.key || pathname.startsWith(`${p.key}/`))?.pageKey
+}
+
 const AdminLayout = observer(() => {
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -219,6 +229,12 @@ const AdminLayout = observer(() => {
   const initials = authStore.admin?.fullName?.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) ?? 'A'
 
   const menuItems = filterMenuItems(ALL_MENU_ITEMS, authStore.allowedPages, authStore.isSuperAdmin)
+
+  const pageKey = pageKeyFor(pathname)
+  const isOwnProfile = pathname === `/admins/${authStore.admin?.id}`
+  const canOpen = !pageKey || authStore.canOpen(pageKey) || isOwnProfile
+  const firstAllowed = PAGES.find(p => p.pageKey && authStore.canOpen(p.pageKey))
+  if (!canOpen && pathname === '/' && firstAllowed) return <Navigate to={firstAllowed.key} replace />
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -292,7 +308,9 @@ const AdminLayout = observer(() => {
             boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
             minHeight: 'calc(100vh - 56px - 48px)',
           }}>
-            <Outlet />
+            {canOpen
+              ? <Outlet />
+              : <Result status="403" title="Немає доступу" subTitle="Ваша роль не має прав на цю сторінку. Зверніться до SuperAdmin." />}
           </div>
         </Content>
       </Layout>

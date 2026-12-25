@@ -787,22 +787,16 @@ npm run lint     # ESLint
 
 Окремий проект на Vercel. `VITE_API_URL` встановити в Vercel env vars.
 
-## Деплой бекенду (Docker)
+## Деплой бекенду
 
-```bash
-# 1. Локально
-cd /Users/stepankobrii/Documents/Projects/vypusknyk-plus-backend
-docker buildx build --platform linux/amd64 -t stepll/vypusknyk-plus:latest --push .
+Push у `main` репозиторію `vypusknyk-plus-backend` автоматично збирає образ і оновлює прод через GitHub Actions. Вручну нічого запускати не треба. Міграції застосовуються при старті API.
 
-# 2. На сервері vmi3229320
-cd ~/vypusknyk-plus/prod
-docker compose pull && docker compose up -d
-docker logs prod-api-1 --tail 50
-```
+## Права ролей
 
-**Автоміграції** — `MigrateAsync()` в `Program.cs` при старті.
-
-**ВАЖЛИВО: порядок деплою бекенду** — завжди спочатку rebuild image локально і push на Docker Hub, потім pull на сервері. `docker compose pull` тягне з Docker Hub — якщо не запушив, сервер підніме стару версію.
+- Бекенд перевіряє права на кожному адмін-ендпоінті (`[AdminPage("ключ")]`), меню лише ховає зайве.
+- `authStore.canOpen(key)`: перевірка права на фронті; `AdminLayout` показує 403 замість сторінки без доступу.
+- Нова сторінка: додати `pageKey` у меню `AdminLayout`, чекбокс у `RolesPage` і атрибут на контролер бекенду.
+- Додаткові ключі: `chats`, `settings.promotions`, `settings.notifications`, `settings.app`.
 
 ## Nginx — WebSocket для SignalR
 

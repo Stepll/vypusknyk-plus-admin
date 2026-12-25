@@ -45,7 +45,7 @@ export default function CertificateFontsPage() {
   useEffect(() => { load() }, [])
 
   const openCreate = () => { setEditing(null); form.setFieldsValue(EMPTY); setDrawerOpen(true) }
-  const openEdit = (f: CertificateFontResponse) => { setEditing(f); form.setFieldsValue(f); setDrawerOpen(true) }
+  function openEdit(f: CertificateFontResponse) { setEditing(f); form.setFieldsValue(f); setDrawerOpen(true) }
 
   const handleSave = async () => {
     const vals = await form.validateFields()

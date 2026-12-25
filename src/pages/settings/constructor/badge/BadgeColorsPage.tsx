@@ -50,7 +50,7 @@ export default function BadgeColorsPage() {
     setDrawerOpen(true)
   }
 
-  const openEdit = (c: BadgeTextColorResponse) => {
+  function openEdit(c: BadgeTextColorResponse) {
     setEditing(c)
     form.setFieldsValue(c)
     setHexPreview(c.hex)

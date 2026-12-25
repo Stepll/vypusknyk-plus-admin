@@ -65,7 +65,7 @@ export default function BadgeImagesPage() {
     setDrawerOpen(true)
   }
 
-  const openEdit = (img: BadgeImageResponse) => {
+  function openEdit(img: BadgeImageResponse) {
     setEditing(img)
     form.setFieldsValue(img)
     setDrawerOpen(true)

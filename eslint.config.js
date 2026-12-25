@@ -19,5 +19,9 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    rules: {
+      // Every list page does setLoading(true) before fetching in an effect: an extra render, not a bug
+      'react-hooks/set-state-in-effect': 'warn',
+    },
   },
 ])

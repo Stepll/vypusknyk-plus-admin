@@ -43,7 +43,7 @@ export default function BadgeTextSizesPage() {
   useEffect(() => { load() }, [])
 
   const openCreate = () => { setEditing(null); form.setFieldsValue(EMPTY); setDrawerOpen(true) }
-  const openEdit = (s: BadgeTextSizeResponse) => { setEditing(s); form.setFieldsValue(s); setDrawerOpen(true) }
+  function openEdit(s: BadgeTextSizeResponse) { setEditing(s); form.setFieldsValue(s); setDrawerOpen(true) }
 
   const handleSave = async () => {
     const vals = await form.validateFields()

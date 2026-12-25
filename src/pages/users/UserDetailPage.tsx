@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import {
   Button, Card, Col, Drawer, Dropdown, Input, Row, Spin, Table, Tag, Tooltip, message,
 } from 'antd'
+import type { InputRef } from 'antd'
 import type { MenuProps } from 'antd'
 import {
   ArrowLeftOutlined, CheckCircleOutlined, CloseCircleOutlined,
@@ -171,7 +172,7 @@ function EditableField({
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(value ?? '')
   const [saving, setSaving] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<InputRef>(null)
 
   useEffect(() => {
     if (editing) setTimeout(() => inputRef.current?.focus(), 50)
@@ -196,7 +197,7 @@ function EditableField({
   return editing ? (
     <div style={{ display: 'flex', gap: 4, flex: 1 }}>
       <Input
-        ref={inputRef as React.RefObject<any>}
+        ref={inputRef}
         size="small"
         value={draft}
         onChange={e => setDraft(e.target.value)}

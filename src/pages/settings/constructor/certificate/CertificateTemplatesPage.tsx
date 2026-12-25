@@ -62,7 +62,7 @@ export default function CertificateTemplatesPage() {
   useEffect(() => { load() }, [])
 
   const openCreate = () => { setEditing(null); form.setFieldsValue(EMPTY); setDrawerOpen(true) }
-  const openEdit = (t: CertificateTemplateResponse) => { setEditing(t); form.setFieldsValue(t); setDrawerOpen(true) }
+  function openEdit(t: CertificateTemplateResponse) { setEditing(t); form.setFieldsValue(t); setDrawerOpen(true) }
 
   const handleSave = async () => {
     const vals = await form.validateFields()
