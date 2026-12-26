@@ -75,6 +75,15 @@ export interface AdminOrderItem {
   certificateCustomization?: CertificateCustomization | null
 }
 
+export interface OrderPayment {
+  id: number
+  amount: number
+  /** YYYY-MM-DD */
+  paidOn: string
+  note?: string
+  adminName: string
+}
+
 export interface AdminOrder {
   id: number
   orderNumber: string
@@ -91,6 +100,10 @@ export interface AdminOrder {
   recipient: { fullName: string; phone: string }
   delivery: { method: string; methodName: string; city: string | null; warehouse: string | null; postalCode: string | null; cityRef: string | null; warehouseRef: string | null }
   waybill: Waybill | null
+  /** What must be paid before production; 0 for cash on delivery */
+  requiredPrepayment: number
+  paidAmount: number
+  payments: OrderPayment[]
   items: AdminOrderItem[]
   promotionDiscount: number
   promotionName: string | null

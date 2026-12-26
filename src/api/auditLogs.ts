@@ -55,6 +55,7 @@ export const AUDIT_ENTITY_TYPES: Record<string, string> = {
   Promotion: 'Акція',
   PromoCode: 'Промокод',
   UserTask: 'Завдання',
+  OrderPayment: 'Оплата замовлення',
 };
 
 export const AUDIT_ACTIONS: Record<string, string> = {
@@ -106,6 +107,11 @@ export const AUDIT_FIELD_NAMES: Record<string, string> = {
   RewardPromoCodeId: 'Нагорода (промокод)',
   IsVisibleToGuests: 'Видно гостям',
   EndsAt: 'Дедлайн',
+  OrderId: 'ID замовлення',
+  Amount: 'Сума',
+  PaidOn: 'Дата оплати',
+  Note: 'Нотатка',
+  AdminName: 'Записав',
 };
 
 export async function getAuditLogs(filters: AuditLogFilters = {}): Promise<AuditLogsPagedResponse> {

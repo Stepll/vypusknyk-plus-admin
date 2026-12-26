@@ -7,6 +7,7 @@ import {
   ArrowLeftOutlined, ShoppingOutlined, DownOutlined, RightOutlined,
 } from '@ant-design/icons'
 import { getOrder, updateOrderStatus } from '../../api/orders'
+import PaymentCard from './PaymentCard'
 import WaybillCard from './WaybillCard'
 import { getOrderStatuses } from '../../api/orderStatuses'
 import type { AdminOrder, AdminOrderItem, BadgeCustomization, CertificateCustomization, NamesData, RibbonCustomization, OrderStatusResponse } from '../../api/types'
@@ -387,21 +388,9 @@ export default function OrderDetailPage() {
             </Descriptions>
           </Card>
 
-          {order.delivery.method === 'nova-poshta' && <WaybillCard order={order} onChanged={reload} />}
+          <PaymentCard order={order} onChanged={reload} />
 
-          <Card
-            style={{ borderRadius: 12 }}
-            title={<span style={{ fontSize: 14, fontWeight: 600 }}>Оплата</span>}
-          >
-            <Descriptions column={1} size="small" styles={{ label: { color: '#8c8c8c' } }}>
-              <Descriptions.Item label="Метод">
-                {order.paymentMethodName || order.payment}
-              </Descriptions.Item>
-              {order.comment && (
-                <Descriptions.Item label="Коментар">{order.comment}</Descriptions.Item>
-              )}
-            </Descriptions>
-          </Card>
+          {order.delivery.method === 'nova-poshta' && <WaybillCard order={order} onChanged={reload} />}
         </Col>
       </Row>
     </div>

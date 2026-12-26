@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { observer } from 'mobx-react-lite'
-import { Table, Tag, Select } from 'antd'
+import { Checkbox, Table, Tag, Select } from 'antd'
 import { ShoppingCartOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { ordersStore } from '../../stores/OrdersStore'
 import { getOrderStatuses } from '../../api/orderStatuses'
 import type { AdminOrder, OrderStatusResponse } from '../../api/types'
+import PaymentTag from './PaymentTag'
 
 function statusColor(hex: string): string {
   return hex
@@ -41,6 +42,11 @@ const OrdersPage = observer(() => {
       dataIndex: 'total',
       key: 'total',
       render: (v: number) => <strong>{v} грн</strong>,
+    },
+    {
+      title: 'Оплата',
+      key: 'payment',
+      render: (_: unknown, r: AdminOrder) => <PaymentTag order={r} />,
     },
     {
       title: 'Знижка',
@@ -111,13 +117,18 @@ const OrdersPage = observer(() => {
             <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>Управління замовленнями клієнтів</p>
           </div>
         </div>
-        <Select
-          value={ordersStore.statusFilter}
-          options={filterOptions}
-          style={{ width: 180 }}
-          onChange={val => ordersStore.setStatusFilter(val)}
-          placeholder="Фільтр за статусом"
-        />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <Checkbox checked={ordersStore.awaitingPayment} onChange={e => ordersStore.setAwaitingPayment(e.target.checked)}>
+            Чекає оплати
+          </Checkbox>
+          <Select
+            value={ordersStore.statusFilter}
+            options={filterOptions}
+            style={{ width: 180 }}
+            onChange={val => ordersStore.setStatusFilter(val)}
+            placeholder="Фільтр за статусом"
+          />
+        </div>
       </div>
       <Table
         rowKey="id"

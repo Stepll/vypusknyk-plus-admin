@@ -1,9 +1,10 @@
 import { apiFetch } from './client'
-import type { AdminOrder, PagedResponse } from './types'
+import type { AdminOrder, OrderPayment, PagedResponse } from './types'
 
-export const getOrders = (page = 1, pageSize = 20, status?: string) => {
+export const getOrders = (page = 1, pageSize = 20, status?: string, awaitingPayment = false) => {
   const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) })
   if (status) params.set('status', status)
+  if (awaitingPayment) params.set('awaitingPayment', 'true')
   return apiFetch<PagedResponse<AdminOrder>>(`/api/v1/admin/orders?${params}`)
 }
 
@@ -15,3 +16,12 @@ export const updateOrderStatus = (id: number, status: string) =>
     method: 'PATCH',
     body: JSON.stringify({ status }),
   })
+
+export const addOrderPayment = (id: number, data: Pick<OrderPayment, 'amount' | 'paidOn' | 'note'>) =>
+  apiFetch<OrderPayment>(`/api/v1/admin/orders/${id}/payments`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+
+export const deleteOrderPayment = (id: number, paymentId: number) =>
+  apiFetch<void>(`/api/v1/admin/orders/${id}/payments/${paymentId}`, { method: 'DELETE' })

@@ -8,6 +8,7 @@ class OrdersStore {
   page = 1
   pageSize = 20
   statusFilter = ''
+  awaitingPayment = false
   loading = false
   error: string | null = null
 
@@ -19,7 +20,7 @@ class OrdersStore {
     this.loading = true
     this.error = null
     try {
-      const data = await api.getOrders(this.page, this.pageSize, this.statusFilter || undefined)
+      const data = await api.getOrders(this.page, this.pageSize, this.statusFilter || undefined, this.awaitingPayment)
       runInAction(() => {
         this.orders = data.items
         this.total = data.total
@@ -38,6 +39,12 @@ class OrdersStore {
 
   setPage(page: number) {
     this.page = page
+    this.fetchOrders()
+  }
+
+  setAwaitingPayment(on: boolean) {
+    this.awaitingPayment = on
+    this.page = 1
     this.fetchOrders()
   }
 

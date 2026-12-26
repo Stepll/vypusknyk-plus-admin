@@ -117,6 +117,8 @@ function WaybillForm({ order, onCreated }: { order: AdminOrder; onCreated: () =>
   // The checkout asks for "Прізвище Ім'я По батькові"
   const [lastName = '', firstName = '', ...rest] = order.recipient.fullName.trim().split(/\s+/)
   const total = Math.ceil(order.total)
+  const unpaid = Math.max(order.total - order.paidAmount, 0)
+  const awaitingPayment = order.paidAmount < order.requiredPrepayment
 
   async function submit(values: FormValues) {
     if (!point.warehouseRef) { setError('Оберіть місто й відділення зі списку'); return }
@@ -149,10 +151,18 @@ function WaybillForm({ order, onCreated }: { order: AdminOrder; onCreated: () =>
         lastName, firstName, middleName: rest.join(' '), phone: order.recipient.phone,
         weight: 2, length: 30, width: 20, height: 12,
         senderPays: order.freeDelivery,
-        afterpayment: order.payment === 'cod' ? order.total : 0,
+        // A full prepayment is never collected at the branch
+        afterpayment: order.requiredPrepayment < order.total ? unpaid : 0,
         declaredValue: total, description: 'Випускна атрибутика',
       }}
     >
+      {awaitingPayment && (
+        <Alert
+          type="warning"
+          style={{ marginBottom: 16 }}
+          title="Передоплату ще не записано. Якщо гроші прийшли, спершу додайте оплату в замовленні."
+        />
+      )}
       <Form.Item name="lastName" label="Прізвище" rules={required}><Input /></Form.Item>
       <Form.Item name="firstName" label="Ім'я" rules={required}><Input /></Form.Item>
       <Form.Item name="middleName" label="По батькові"><Input /></Form.Item>
@@ -184,7 +194,7 @@ function WaybillForm({ order, onCreated }: { order: AdminOrder; onCreated: () =>
       <Form.Item
         name="afterpayment"
         label="Післяплата, ₴"
-        extra={order.payment === 'prepay-50' ? 'Передоплата 50%. Залиште 0, якщо решту вже сплачено на рахунок' : '0, якщо замовлення вже оплачене'}
+        extra={`Сплачено ${order.paidAmount} з ${order.total} ₴, залишок ${unpaid} ₴`}
         rules={required}
       >
         <InputNumber min={0} style={{ width: '100%' }} />

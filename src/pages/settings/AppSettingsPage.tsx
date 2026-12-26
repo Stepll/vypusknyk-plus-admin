@@ -9,7 +9,7 @@ import {
 
 const { Text } = Typography
 
-const GROUP_ORDER = ['orders', 'store', 'ribbon', 'badge', 'certificate', 'contacts']
+const GROUP_ORDER = ['orders', 'payment', 'store', 'ribbon', 'badge', 'certificate', 'contacts']
 
 export default function AppSettingsPage() {
   const [settings, setSettings] = useState<AppSettingResponse[]>([])
