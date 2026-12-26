@@ -825,11 +825,14 @@ location /hubs/ {
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
     proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_cache_bypass $http_upgrade;
 }
 ```
 
-Без цього блоку WebSocket handshake падає і SignalR не може підключитись. Конфіг редагується вручну на сервері (`/etc/nginx/sites-available/...` або в `docker-compose` volumes).
+Рядок `X-Forwarded-For $remote_addr` потрібен і в `location /`: за ним API рахує ліміт запитів на адресу. Не міняти на `$proxy_add_x_forwarded_for`.
+
+Без цього блоку WebSocket handshake падає і SignalR не може підключитись. Конфіг редагується вручну на сервері (`/etc/nginx/sites-available/vypusknyk`).
 
 ## Бекенд — важливі патерни
 
