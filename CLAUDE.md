@@ -283,7 +283,7 @@ src/
 /settings/delivery/:id       → DeliveryMethodDetailPage
 /settings/suppliers          → SuppliersPage
 /settings/roles              → RolesPage
-/settings/info-pages/:slug   → InfoPageEditPage  (slug: privacy | terms | delivery)
+/settings/info-pages/:slug   → InfoPageEditPage  (slug: privacy | terms | delivery | faq)
 /settings/constructor/colors        → ColorsPage
 /settings/constructor/materials     → MaterialsPage
 /settings/constructor/print-colors  → PrintColorsPage
@@ -323,6 +323,7 @@ src/
     Політика конфіденційності  (/settings/info-pages/privacy)
     Умови використання          (/settings/info-pages/terms)
     Доставка та оплата          (/settings/info-pages/delivery)
+    Питання та відповіді        (/settings/info-pages/faq)
   Конструктор ▶
     Кольори          (/settings/constructor/colors)
     Матеріали        (/settings/constructor/materials)
@@ -682,7 +683,8 @@ src/
 **InfoPage:**
 - `InfoPageResponse` — id, slug, title, content (markdown), order, updatedAt
 - `UpdateInfoPageRequest` — title, content
-- Фіксовані slug: `privacy`, `terms`, `delivery`
+- Фіксовані slug: `privacy`, `terms`, `delivery`, `faq` (питання починаються з `###`, з них сайт робить розмітку FAQPage)
+- У тексті працює `{{ключ}}` будь-якого публічного налаштування і ціна за кілька штук: `{{price_ribbon_named_bulk*25}}`
 - Сторінки засіваються `InfoPageSeeder` при першому старті бекенду (якщо таблиця порожня)
 - Контент — Markdown; рендериться через `react-markdown` на клієнтському фронті
 

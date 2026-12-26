@@ -12,6 +12,7 @@ const SLUG_LABELS: Record<string, string> = {
   privacy: 'Політика конфіденційності',
   terms: 'Умови використання',
   delivery: 'Доставка та оплата',
+  faq: 'Питання та відповіді',
 }
 
 export default function InfoPageEditPage() {
@@ -88,6 +89,11 @@ export default function InfoPageEditPage() {
       <div style={{ marginBottom: 20 }}>
         <Text strong style={{ display: 'block', marginBottom: 6 }}>
           Контент <Text type="secondary" style={{ fontWeight: 400, fontSize: 12 }}>(Markdown)</Text>
+        </Text>
+        <Text type="secondary" style={{ display: 'block', marginBottom: 6, fontSize: 12 }}>
+          Значення з налаштувань магазину підставляються самі: {'{{production_days}}'} (строк), {'{{free_delivery_threshold}}'},{' '}
+          {'{{price_ribbon_named}}'}, {'{{contact_phone}}'}. Ціна за кілька штук: {'{{price_ribbon_named_bulk*25}}'}.
+          {slug === 'faq' && ' Кожне питання починайте з ###, тоді його побачать пошукові системи.'}
         </Text>
         <TextArea
           value={content}
