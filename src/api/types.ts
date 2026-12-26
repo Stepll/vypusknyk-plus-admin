@@ -104,6 +104,7 @@ export interface AdminOrder {
   requiredPrepayment: number
   paidAmount: number
   payments: OrderPayment[]
+  customerEmails: { kind: string; sentAt: string }[]
   items: AdminOrderItem[]
   promotionDiscount: number
   promotionName: string | null

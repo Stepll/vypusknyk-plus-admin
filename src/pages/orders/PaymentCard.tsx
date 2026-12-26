@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Card, DatePicker, Descriptions, Form, Input, InputNumber, message, Popconfirm } from 'antd'
+import { Button, Card, Checkbox, DatePicker, Descriptions, Form, Input, InputNumber, message, Popconfirm } from 'antd'
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import dayjs, { type Dayjs } from 'dayjs'
 import { addOrderPayment, deleteOrderPayment } from '../../api/orders'
@@ -13,6 +13,7 @@ interface FormValues {
   amount: number
   paidOn: Dayjs
   note?: string
+  notifyCustomer: boolean
 }
 
 interface Props {
@@ -41,7 +42,7 @@ export default function PaymentCard({ order, onChanged }: Props) {
   }
 
   const add = (v: FormValues) => run(
-    () => addOrderPayment(order.id, { amount: v.amount, paidOn: v.paidOn.format('YYYY-MM-DD'), note: v.note }),
+    () => addOrderPayment(order.id, { amount: v.amount, paidOn: v.paidOn.format('YYYY-MM-DD'), note: v.note, notifyCustomer: v.notifyCustomer }),
     'Оплату записано',
   )
 
@@ -85,7 +86,7 @@ export default function PaymentCard({ order, onChanged }: Props) {
           layout="vertical"
           style={{ marginTop: 12 }}
           onFinish={add}
-          initialValues={{ amount: prepaymentLeft > 0 ? prepaymentLeft : left, paidOn: dayjs() }}
+          initialValues={{ amount: prepaymentLeft > 0 ? prepaymentLeft : left, paidOn: dayjs(), notifyCustomer: !!order.email }}
         >
           <div style={{ display: 'flex', gap: 8 }}>
             <Form.Item name="amount" label="Сума, ₴" rules={[{ required: true, message: 'Вкажіть суму' }]} style={{ flex: 1 }}>
@@ -96,6 +97,9 @@ export default function PaymentCard({ order, onChanged }: Props) {
             </Form.Item>
           </div>
           <Form.Item name="note" label="Нотатка"><Input maxLength={300} placeholder="Від кого, номер платежу" /></Form.Item>
+          <Form.Item name="notifyCustomer" valuePropName="checked">
+            <Checkbox disabled={!order.email}>{order.email ? 'Надіслати лист покупцю' : 'Покупець не вказав пошту'}</Checkbox>
+          </Form.Item>
           <div style={{ display: 'flex', gap: 8 }}>
             <Button type="primary" htmlType="submit" loading={busy}>Записати</Button>
             <Button onClick={() => setAdding(false)}>Скасувати</Button>

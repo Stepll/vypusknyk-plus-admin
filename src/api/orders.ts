@@ -17,7 +17,7 @@ export const updateOrderStatus = (id: number, status: string) =>
     body: JSON.stringify({ status }),
   })
 
-export const addOrderPayment = (id: number, data: Pick<OrderPayment, 'amount' | 'paidOn' | 'note'>) =>
+export const addOrderPayment = (id: number, data: Pick<OrderPayment, 'amount' | 'paidOn' | 'note'> & { notifyCustomer: boolean }) =>
   apiFetch<OrderPayment>(`/api/v1/admin/orders/${id}/payments`, {
     method: 'POST',
     body: JSON.stringify(data),

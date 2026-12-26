@@ -12,6 +12,13 @@ import WaybillCard from './WaybillCard'
 import { getOrderStatuses } from '../../api/orderStatuses'
 import type { AdminOrder, AdminOrderItem, BadgeCustomization, CertificateCustomization, NamesData, RibbonCustomization, OrderStatusResponse } from '../../api/types'
 
+const EMAIL_LABELS: Record<string, string> = {
+  confirmation: 'Замовлення прийнято',
+  production:   'Почали виготовляти',
+  shipped:      'Відправлено',
+  payment:      'Оплату отримано',
+}
+
 const DELIVERY_LABELS: Record<string, string> = {
   'nova-poshta': 'Нова Пошта',
   'ukrposhta':   'Укрпошта',
@@ -367,6 +374,17 @@ export default function OrderDetailPage() {
                   <Tag>Анонімне</Tag>
                 </Descriptions.Item>
               )}
+              <Descriptions.Item label="Листи">
+                {order.customerEmails.length > 0 ? (
+                  <div>
+                    {order.customerEmails.map(e => (
+                      <div key={e.kind}>
+                        {EMAIL_LABELS[e.kind.split(':')[0]] ?? e.kind}, {new Date(e.sentAt).toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'short' })}
+                      </div>
+                    ))}
+                  </div>
+                ) : order.email ? 'ще не надсилали' : 'пошти немає, повідомляйте телефоном'}
+              </Descriptions.Item>
             </Descriptions>
           </Card>
 
