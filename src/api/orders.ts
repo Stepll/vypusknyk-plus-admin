@@ -17,6 +17,10 @@ export const updateOrderStatus = (id: number, status: string) =>
     body: JSON.stringify({ status }),
   })
 
+/** An empty number removes it. Saving a number also moves the order to «Відправлено» and e-mails the buyer. */
+export const setTrackingNumber = (id: number, number: string) =>
+  apiFetch<void>(`/api/v1/admin/orders/${id}/tracking`, { method: 'PUT', body: JSON.stringify({ number }) })
+
 export const addOrderPayment = (id: number, data: Pick<OrderPayment, 'amount' | 'paidOn' | 'note'> & { notifyCustomer: boolean }) =>
   apiFetch<OrderPayment>(`/api/v1/admin/orders/${id}/payments`, {
     method: 'POST',

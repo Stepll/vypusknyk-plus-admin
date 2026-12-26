@@ -100,6 +100,8 @@ export interface AdminOrder {
   recipient: { fullName: string; phone: string }
   delivery: { method: string; methodName: string; city: string | null; warehouse: string | null; postalCode: string | null; cityRef: string | null; warehouseRef: string | null }
   waybill: Waybill | null
+  /** Typed in by hand for Ukrposhta */
+  trackingNumber?: string | null
   /** What must be paid before production; 0 for cash on delivery */
   requiredPrepayment: number
   paidAmount: number

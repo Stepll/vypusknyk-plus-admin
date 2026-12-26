@@ -8,6 +8,7 @@ import {
 } from '@ant-design/icons'
 import { getOrder, updateOrderStatus } from '../../api/orders'
 import PaymentCard from './PaymentCard'
+import UkrposhtaCard from './UkrposhtaCard'
 import WaybillCard from './WaybillCard'
 import { getOrderStatuses } from '../../api/orderStatuses'
 import type { AdminOrder, AdminOrderItem, BadgeCustomization, CertificateCustomization, NamesData, RibbonCustomization, OrderStatusResponse } from '../../api/types'
@@ -16,6 +17,7 @@ const EMAIL_LABELS: Record<string, string> = {
   confirmation: 'Замовлення прийнято',
   production:   'Почали виготовляти',
   shipped:      'Відправлено',
+  tracking:     'Номер посилки',
   payment:      'Оплату отримано',
 }
 
@@ -400,6 +402,9 @@ export default function OrderDetailPage() {
               {order.delivery.city && (
                 <Descriptions.Item label="Місто">{order.delivery.city}</Descriptions.Item>
               )}
+              {order.delivery.postalCode && (
+                <Descriptions.Item label="Індекс">{order.delivery.postalCode}</Descriptions.Item>
+              )}
               {order.delivery.warehouse && (
                 <Descriptions.Item label="Відділення">{order.delivery.warehouse}</Descriptions.Item>
               )}
@@ -409,6 +414,7 @@ export default function OrderDetailPage() {
           <PaymentCard order={order} onChanged={reload} />
 
           {order.delivery.method === 'nova-poshta' && <WaybillCard order={order} onChanged={reload} />}
+          {order.delivery.method === 'ukrposhta' && <UkrposhtaCard key={order.trackingNumber ?? ''} order={order} onChanged={reload} />}
         </Col>
       </Row>
     </div>
