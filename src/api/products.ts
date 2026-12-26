@@ -30,9 +30,3 @@ export const updateProduct = (id: number, data: Partial<AdminProduct>) =>
 
 export const deleteProduct = (id: number) =>
   apiFetch<void>(`/api/v1/admin/products/${id}`, { method: 'DELETE' })
-
-export const uploadProductImage = (id: number, file: File) => {
-  const form = new FormData()
-  form.append('file', file)
-  return apiFetch<{ imageUrl: string }>(`/api/v1/products/${id}/image`, { method: 'POST', body: form, headers: {} })
-}

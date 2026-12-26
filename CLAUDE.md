@@ -642,7 +642,7 @@ src/
 - `PatchUserVerificationRequest` — isEmailVerified?, isNameVerified?, isPhoneVerified?
 - `SendUserEmailRequest` — subject, body
 - Гостьовий юзер: `isGuest=true`, `email=null`, `passwordHash=null` — створюється автоматично при замовленні без акаунту
-- Merge при реєстрації: якщо `phone` збігається з гостем → UPDATE того самого рядка (IsGuest=false, Email, PasswordHash)
+- Реєстрація завжди створює новий акаунт і забирає номер телефону в гостя. Замовлення гостя переходять лише за токеном пристрою або підтвердженим email
 - `FindOrCreateGuestUserAsync(phone, fullName)` — логіка в `OrderService`: знаходить або створює гостя за телефоном
 - Унікальний індекс на `Phone` (partial: `WHERE Phone IS NOT NULL`) — гарантує один запис на номер
 
@@ -835,7 +835,7 @@ location /hubs/ {
 
 - **Global query filters** (`!e.IsDeleted`) на: User, Order, OrderItem, SavedDesign, CartItem, Product, Admin, **Supplier, Delivery**. При Include навігації з query filter — обов'язково завантажувати через окремий запит з `IgnoreQueryFilters()` щоб уникнути null.
 - **apiFetch** — перевіряє `res.status === 204` перед `res.json()`. Ендпоінти що повертають "порожній успіх" мусять повертати 204, не 200.
-- **Гостьові юзери** — `User.Email` і `User.PasswordHash` є nullable. Гості не можуть логінитись (`LoginAsync` фільтрує `!u.IsGuest`). При реєстрації з тим самим телефоном — UPDATE існуючого рядка, а не INSERT нового.
+- **Гостьові юзери** — `User.Email` і `User.PasswordHash` є nullable. Гості не можуть логінитись (`LoginAsync` фільтрує `!u.IsGuest`). Реєстрація з тим самим телефоном створює новий рядок, номер переходить до нього, замовлення лишаються за гостем.
 - **SignalR JWT** — токен передається через query string `?access_token=` (не Authorization header). В `Program.cs` потрібен `JwtBearerEvents.OnMessageReceived` для читання з `context.Request.Query["access_token"]`.
 - **ChatHub авторизація** — `IsAdmin()` перевіряє `Context.User.IsInRole("Admin")`; admin JWT має role claim "Admin", user JWT — ні.
 - **Idempotent migrations** — для production де міграції могли частково застосуватись: використовувати `IF EXISTS`/`IF NOT EXISTS`/`ON CONFLICT DO NOTHING` замість EF Core `DropIndex`/`CreateTable`/`InsertData`.
