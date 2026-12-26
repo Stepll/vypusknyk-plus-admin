@@ -766,6 +766,8 @@ src/
 - `ChatsPage` — `margin: '0 -28px -24px'` для ChatPanel щоб притиснути до країв сторінки
 - `chatStore.connect()` викликається в `AdminLayout` `useEffect` при монтуванні; `chatStore.unreadCount` — computed (sum unread по conversations)
 
+**Безкоштовна доставка**: `order.freeDelivery` фіксується при створенні замовлення, у формі накладної вона обирає «Доставку платить: Магазин». Способи оплати вмикаються в «Методи оплати» (накладний платіж зараз вимкнено).
+
 **Накладна Нової Пошти**: `pages/orders/WaybillCard.tsx` у деталях замовлення (створити, етикетка, оновити статус, видалити), `api/waybills.ts`. Відправник, вид післяплати й перевірка ключа: `pages/settings/NovaPoshtaSenderCard.tsx`. Пошук міста й відділення: `components/nova-poshta/NovaPoshtaPointSelect.tsx`. `apiFetch` кидає помилку з текстом від сервера, його можна показувати користувачу.
 
 Тригер `parcel_refused` («Покупець не забрав посилку») налаштовується в `NotificationsPage`.

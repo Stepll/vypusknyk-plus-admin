@@ -82,7 +82,7 @@ export default function PaymentMethodsPage() {
         </div>
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 600, color: '#1a1a2e', margin: 0 }}>Методи оплати</h2>
-          <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>Накладний платіж, Онлайн оплата</p>
+          <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>Увімкнені методи покупець бачить при оформленні замовлення</p>
         </div>
       </div>
 

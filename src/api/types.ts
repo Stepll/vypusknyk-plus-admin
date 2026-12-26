@@ -81,6 +81,7 @@ export interface AdminOrder {
   createdAt: string
   status: string
   total: number
+  freeDelivery: boolean
   isAnonymous: boolean
   userId: number | null
   email: string | null

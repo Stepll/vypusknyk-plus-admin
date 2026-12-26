@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Button, Card, Descriptions, Drawer, Form, Input, InputNumber, message, Popconfirm, Tag } from 'antd'
+import { Alert, Button, Card, Descriptions, Drawer, Form, Input, InputNumber, message, Popconfirm, Radio, Tag } from 'antd'
 import { DeleteOutlined, FileAddOutlined, PrinterOutlined, ReloadOutlined } from '@ant-design/icons'
 import NovaPoshtaPointSelect, { type NovaPoshtaPoint } from '../../components/nova-poshta/NovaPoshtaPointSelect'
 import { createWaybill, deleteWaybill, getWaybillLabel, refreshWaybill, type CreateWaybillRequest } from '../../api/waybills'
@@ -66,7 +66,7 @@ export default function WaybillCard({ order, onChanged }: Props) {
             <Descriptions.Item label="Післяплата">
               {waybill.afterpayment > 0 ? `${waybill.afterpayment.toFixed(2)} ₴` : 'немає'}
             </Descriptions.Item>
-            <Descriptions.Item label="Доставка">{waybill.deliveryCost.toFixed(2)} ₴, платить покупець</Descriptions.Item>
+            <Descriptions.Item label="Доставка">{waybill.deliveryCost.toFixed(2)} ₴, платить {waybill.senderPays ? 'магазин' : 'покупець'}</Descriptions.Item>
             {waybill.customerNotifiedAt && (
               <Descriptions.Item label="Лист покупцю">{new Date(waybill.customerNotifiedAt).toLocaleString('uk-UA')}</Descriptions.Item>
             )}
@@ -148,6 +148,7 @@ function WaybillForm({ order, onCreated }: { order: AdminOrder; onCreated: () =>
       initialValues={{
         lastName, firstName, middleName: rest.join(' '), phone: order.recipient.phone,
         weight: 2, length: 30, width: 20, height: 12,
+        senderPays: order.freeDelivery,
         afterpayment: order.payment === 'cod' ? order.total : 0,
         declaredValue: total, description: 'Випускна атрибутика',
       }}
@@ -174,7 +175,18 @@ function WaybillForm({ order, onCreated }: { order: AdminOrder; onCreated: () =>
         <Form.Item name="width" label="Ширина, см" rules={required}><InputNumber min={1} max={120} precision={0} /></Form.Item>
         <Form.Item name="height" label="Висота, см" rules={required}><InputNumber min={1} max={120} precision={0} /></Form.Item>
       </div>
-      <Form.Item name="afterpayment" label="Післяплата, ₴" extra="0, якщо замовлення вже оплачене" rules={required}>
+      <Form.Item name="senderPays" label="Доставку платить" extra={order.freeDelivery ? 'Покупцю обіцяна безкоштовна доставка' : undefined}>
+        <Radio.Group
+          optionType="button"
+          options={[{ value: false, label: 'Покупець' }, { value: true, label: 'Магазин' }]}
+        />
+      </Form.Item>
+      <Form.Item
+        name="afterpayment"
+        label="Післяплата, ₴"
+        extra={order.payment === 'prepay-50' ? 'Передоплата 50%. Залиште 0, якщо решту вже сплачено на рахунок' : '0, якщо замовлення вже оплачене'}
+        rules={required}
+      >
         <InputNumber min={0} style={{ width: '100%' }} />
       </Form.Item>
       <Form.Item name="declaredValue" label="Оголошена вартість, ₴" rules={required}><InputNumber min={1} style={{ width: '100%' }} /></Form.Item>

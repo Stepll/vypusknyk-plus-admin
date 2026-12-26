@@ -377,6 +377,7 @@ export default function OrderDetailPage() {
               <Descriptions.Item label="Спосіб">
                 {DELIVERY_LABELS[order.delivery.method] ?? order.delivery.method}
               </Descriptions.Item>
+              {order.freeDelivery && <Descriptions.Item label="Вартість">Безкоштовно для покупця</Descriptions.Item>}
               {order.delivery.city && (
                 <Descriptions.Item label="Місто">{order.delivery.city}</Descriptions.Item>
               )}

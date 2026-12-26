@@ -3,6 +3,7 @@ import { apiFetch, apiFetchBlob } from './client'
 export interface Waybill {
   number: string
   deliveryCost: number
+  senderPays: boolean
   afterpayment: number
   estimatedDelivery: string | null
   statusCode: number
@@ -25,6 +26,8 @@ export interface CreateWaybillRequest {
   length: number
   width: number
   height: number
+  /** The shop pays for delivery instead of the buyer */
+  senderPays: boolean
   afterpayment: number
   declaredValue: number
   description: string
