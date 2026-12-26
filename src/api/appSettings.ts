@@ -17,6 +17,7 @@ export interface UpdateAppSettingRequest {
 
 export const GROUP_LABELS: Record<string, string> = {
   orders:      'Замовлення',
+  prices:      'Ціни на стрічки',
   payment:     'Реквізити для оплати',
   store:       'Магазин',
   ribbon:      'Конструктор стрічок',
