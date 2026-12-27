@@ -62,6 +62,8 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   Create: 'Створення',
   Update: 'Оновлення',
   Delete: 'Видалення',
+  Login: 'Вхід',
+  LoginFailed: 'Невдалий вхід',
 };
 
 export const AUDIT_FIELD_NAMES: Record<string, string> = {
@@ -112,6 +114,9 @@ export const AUDIT_FIELD_NAMES: Record<string, string> = {
   PaidOn: 'Дата оплати',
   Note: 'Нотатка',
   AdminName: 'Записав',
+  TwoFactor: 'Двофакторний вхід',
+  Ip: 'IP-адреса',
+  Browser: 'Браузер',
 };
 
 export async function getAuditLogs(filters: AuditLogFilters = {}): Promise<AuditLogsPagedResponse> {

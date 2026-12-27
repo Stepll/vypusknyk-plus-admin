@@ -33,20 +33,23 @@ class AuthStore {
     return this.isSuperAdmin || this.allowedPages.includes(pageKey)
   }
 
-  async login(email: string, password: string) {
+  /** 'code' when the password is right and the code of the second factor is needed */
+  async login(email: string, password: string, code?: string): Promise<'ok' | 'code'> {
     this.loading = true
     this.error = null
     try {
-      const res = await login(email, password)
+      const res = await login(email, password, code)
+      if (res.twoFactorRequired) return 'code'
       runInAction(() => {
         this.token = res.token
         this.admin = { id: res.id, email: res.email, fullName: res.fullName, isSuperAdmin: res.isSuperAdmin, role: res.role }
         localStorage.setItem(TOKEN_KEY, res.token)
         localStorage.setItem(ADMIN_KEY, JSON.stringify(this.admin))
       })
-    } catch {
-      runInAction(() => { this.error = 'Невірний email або пароль' })
-      throw new Error(this.error ?? '')
+      return 'ok'
+    } catch (e) {
+      runInAction(() => { this.error = (e as Error).message })
+      throw e
     } finally {
       runInAction(() => { this.loading = false })
     }

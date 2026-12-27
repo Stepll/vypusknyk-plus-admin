@@ -170,7 +170,7 @@ export default function AdminsPage() {
           <Form.Item
             label="Пароль"
             name="password"
-            rules={[{ required: true, min: 6, message: 'Мінімум 6 символів' }]}
+            rules={[{ required: true, min: 12, message: 'Мінімум 12 символів' }]}
           >
             <Input.Password placeholder="••••••••" />
           </Form.Item>

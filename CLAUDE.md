@@ -820,6 +820,13 @@ Push у `main` репозиторію `vypusknyk-plus-backend` автомати�
 - Нова сторінка: додати `pageKey` у меню `AdminLayout`, чекбокс у `RolesPage` і атрибут на контролер бекенду.
 - Додаткові ключі: `chats`, `settings.promotions`, `settings.notifications`, `settings.app`.
 
+## Вхід адміна
+
+- **Двофакторний вхід** (`components/security/SecurityDrawer.tsx`, щит у шапці, `api/twoFactor.ts`): кожен адмін вмикає сам. `authStore.login` повертає `'code'`, коли потрібен код із застосунку або резервний.
+- Втрачений телефон: SuperAdmin скидає двофакторний вхід на сторінці адміна. Для головного адміна з `.env` (ID 0) див. CLAUDE.md бекенду.
+- Пароль адміна від 12 символів, для зміни свого потрібен поточний. Зміна пароля або ролі закриває сесії цього адміна.
+- Входи й невдалі спроби є в «Історії змін», про новий пристрій (`admin_device` у localStorage) іде лист.
+
 ## Nginx — WebSocket для SignalR
 
 SignalR потребує спеціального блоку в nginx.conf для `/hubs/` шляху:

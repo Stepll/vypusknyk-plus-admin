@@ -15,10 +15,10 @@ export const createAdmin = (data: CreateAdminRequest) =>
 export const deleteAdmin = (id: number) =>
   apiFetch<void>(`/api/v1/admin/admins/${id}`, { method: 'DELETE' })
 
-export const changeAdminPassword = (id: number, newPassword: string) =>
+export const changeAdminPassword = (id: number, newPassword: string, currentPassword?: string) =>
   apiFetch<void>(`/api/v1/admin/admins/${id}/password`, {
     method: 'PATCH',
-    body: JSON.stringify({ newPassword }),
+    body: JSON.stringify({ newPassword, currentPassword }),
   })
 
 export const changeAdminRole = (id: number, roleId: number | null) =>

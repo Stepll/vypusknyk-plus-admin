@@ -1,5 +1,7 @@
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5272'
 
+export const LOGIN_PATH = '/api/v1/admin/auth/login'
+
 async function request(path: string, options?: RequestInit): Promise<Response> {
   const token = localStorage.getItem('admin_token')
 
@@ -13,7 +15,8 @@ async function request(path: string, options?: RequestInit): Promise<Response> {
 
   const res = await fetch(`${API_URL}${path}`, { ...options, headers })
 
-  if (res.status === 401) {
+  // On the sign-in page a 401 is a wrong password or code, not an ended session
+  if (res.status === 401 && path !== LOGIN_PATH) {
     localStorage.removeItem('admin_token')
     localStorage.removeItem('admin_info')
     window.location.href = '/login'
@@ -21,8 +24,8 @@ async function request(path: string, options?: RequestInit): Promise<Response> {
   }
 
   if (!res.ok) {
-    const body = await res.json().catch(() => null) as { message?: string } | null
-    throw new Error(body?.message || `${res.status} ${res.statusText}`)
+    const body = await res.json().catch(() => null) as { message?: string; errors?: Record<string, string[]> } | null
+    throw new Error(body?.message || Object.values(body?.errors ?? {})[0]?.[0] || `${res.status} ${res.statusText}`)
   }
 
   return res

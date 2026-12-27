@@ -15,6 +15,7 @@ import { authStore } from '../../stores/AuthStore'
 import { chatStore } from '../../stores/ChatStore'
 import { notificationsStore } from '../../stores/NotificationsStore'
 import FloatingChat from '../chat/FloatingChat'
+import SecurityDrawer from '../security/SecurityDrawer'
 import NotificationsPopover from '../notifications/NotificationsPopover'
 
 const { Header, Sider, Content } = Layout
@@ -203,6 +204,7 @@ function pageKeyFor(pathname: string): string | undefined {
 }
 
 const AdminLayout = observer(() => {
+  const [securityOpen, setSecurityOpen] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
@@ -287,6 +289,8 @@ const AdminLayout = observer(() => {
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <NotificationsPopover />
+            <Button icon={<SafetyCertificateOutlined />} type="text" size="small" title="Двофакторний вхід"
+              aria-label="Двофакторний вхід" onClick={() => setSecurityOpen(true)} style={{ color: '#8c8c8c' }} />
             <Avatar size={32} style={{ background: '#4f46e5', fontSize: 13, fontWeight: 600, cursor: 'default' }}>
               {initials}
             </Avatar>
@@ -316,6 +320,7 @@ const AdminLayout = observer(() => {
         </Content>
       </Layout>
       <FloatingChat />
+      <SecurityDrawer open={securityOpen} onClose={() => setSecurityOpen(false)} />
     </Layout>
   )
 })

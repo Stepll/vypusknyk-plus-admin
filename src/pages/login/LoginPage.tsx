@@ -6,14 +6,18 @@ import { authStore } from '../../stores/AuthStore'
 export default function LoginPage() {
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
+  const [codeNeeded, setCodeNeeded] = useState(false)
 
-  const onFinish = async ({ email, password }: { email: string; password: string }) => {
+  const onFinish = async ({ email, password, code }: { email: string; password: string; code?: string }) => {
     setError(null)
     try {
-      await authStore.login(email, password)
+      if (await authStore.login(email, password, code) === 'code') {
+        setCodeNeeded(true)
+        return
+      }
       navigate('/', { replace: true })
-    } catch {
-      setError('Невірний email або пароль')
+    } catch (e) {
+      setError((e as Error).message)
     }
   }
 
@@ -32,7 +36,9 @@ export default function LoginPage() {
           <p style={{ color: '#8c8c8c', fontSize: 13, marginTop: 6, marginBottom: 0 }}>Панель адміністратора</p>
         </div>
         {error && <Alert type="error" message={error} style={{ marginBottom: 16 }} />}
-        <Form layout="vertical" onFinish={onFinish} autoComplete="off">
+        <Form layout="vertical" onFinish={onFinish}
+          // Another account may have no second factor
+          onValuesChange={v => { if ('email' in v) setCodeNeeded(false) }} autoComplete="off">
           <Form.Item
             label="Email"
             name="email"
@@ -48,6 +54,15 @@ export default function LoginPage() {
           >
             <Input.Password size="large" placeholder="••••••••" />
           </Form.Item>
+          {codeNeeded && (
+            <Form.Item
+              label="Код із застосунку або резервний код"
+              name="code"
+              rules={[{ required: true, message: 'Введіть код' }]}
+            >
+              <Input size="large" placeholder="123456" autoComplete="one-time-code" maxLength={11} autoFocus />
+            </Form.Item>
+          )}
           <Form.Item style={{ marginBottom: 0 }}>
             <Button
               type="primary"

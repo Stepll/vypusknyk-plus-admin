@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { Button, Card, Col, Descriptions, Drawer, Form, Input, Row, Select, Spin, Table, Tag, message } from 'antd'
+import { Button, Card, Col, Descriptions, Drawer, Form, Input, Popconfirm, Row, Select, Spin, Table, Tag, message } from 'antd'
 import { ArrowLeftOutlined, CrownOutlined, EditOutlined, LockOutlined } from '@ant-design/icons'
 import { getAdmin, changeAdminPassword, changeAdminRole } from '../../api/admins'
+import { resetTwoFactor } from '../../api/twoFactor'
 import { getRoles } from '../../api/roles'
 import type { AdminAdminDetail, RoleResponse } from '../../api/types'
 import { authStore } from '../../stores/AuthStore'
@@ -44,17 +45,33 @@ const AdminDetailPage = observer(() => {
     }
   }, [adminId, navigate, isSuperAdmin])
 
-  const handlePasswordSave = async (values: { newPassword: string }) => {
+  const handlePasswordSave = async (values: { newPassword: string; currentPassword?: string }) => {
     setSavingPassword(true)
     try {
-      await changeAdminPassword(adminId, values.newPassword)
+      await changeAdminPassword(adminId, values.newPassword, values.currentPassword)
+      // The server ends every session of this admin, this one too
+      if (isOwnPage) {
+        message.success('Пароль змінено. Увійдіть з новим паролем')
+        authStore.logout()
+        navigate('/login')
+        return
+      }
       message.success('Пароль змінено')
       setPasswordDrawerOpen(false)
       form.resetFields()
-    } catch {
-      message.error('Помилка при зміні пароля')
+    } catch (e) {
+      message.error((e as Error).message)
     } finally {
       setSavingPassword(false)
+    }
+  }
+
+  const handleTwoFactorReset = async () => {
+    try {
+      await resetTwoFactor(adminId)
+      message.success('Двофакторний вхід скинуто')
+    } catch (e) {
+      message.error((e as Error).message)
     }
   }
 
@@ -171,6 +188,19 @@ const AdminDetailPage = observer(() => {
                   Змінити пароль
                 </Button>
               </Descriptions.Item>
+              {isSuperAdmin && !isOwnPage && (
+                <Descriptions.Item label="Двофакторний вхід">
+                  <Popconfirm
+                    title="Скинути двофакторний вхід?"
+                    description="Для випадку, коли адмін втратив телефон і резервні коди. Далі для входу вистачить пароля."
+                    okText="Скинути"
+                    cancelText="Скасувати"
+                    onConfirm={handleTwoFactorReset}
+                  >
+                    <Button size="small">Скинути</Button>
+                  </Popconfirm>
+                </Descriptions.Item>
+              )}
             </Descriptions>
           </Card>
         </Col>
@@ -205,12 +235,21 @@ const AdminDetailPage = observer(() => {
         }
       >
         <Form form={form} layout="vertical" onFinish={handlePasswordSave}>
+          {isOwnPage && (
+            <Form.Item
+              label="Поточний пароль"
+              name="currentPassword"
+              rules={[{ required: true, message: 'Введіть поточний пароль' }]}
+            >
+              <Input.Password autoComplete="current-password" autoFocus />
+            </Form.Item>
+          )}
           <Form.Item
             label="Новий пароль"
             name="newPassword"
-            rules={[{ required: true, min: 6, message: 'Мінімум 6 символів' }]}
+            rules={[{ required: true, min: 12, message: 'Мінімум 12 символів' }]}
           >
-            <Input.Password placeholder="••••••••" autoFocus />
+            <Input.Password placeholder="••••••••" autoComplete="new-password" autoFocus={!isOwnPage} />
           </Form.Item>
         </Form>
       </Drawer>

@@ -21,13 +21,16 @@ const ACTION_COLORS: Record<string, string> = {
   Create: 'green',
   Update: 'blue',
   Delete: 'red',
+  Login: 'cyan',
+  LoginFailed: 'orange',
 }
 
 const ENTITY_ROUTE: Record<string, (id: number) => string> = {
   Order: (id) => `/orders/${id}`,
   Product: (id) => `/products/${id}`,
   User: (id) => `/users/${id}`,
-  Admin: (id) => `/admins/${id}`,
+  // Super Admin from the server settings has ID 0 and no page
+  Admin: (id) => id ? `/admins/${id}` : '',
   Delivery: (id) => `/deliveries/${id}`,
   Role: (id) => `/settings/roles?openId=${id}`,
   Supplier: (id) => `/settings/suppliers?openId=${id}`,
@@ -92,7 +95,17 @@ function ChangesCell({ log }: { log: AuditLogResponse }) {
     )
   }
 
-  const changes = parsed as FieldChange[]
+  if (!Array.isArray(parsed)) {
+    return (
+      <div style={{ fontSize: 12 }}>
+        {Object.entries(parsed).map(([k, v]) => (
+          <div key={k}><Text type="secondary">{AUDIT_FIELD_NAMES[k] ?? k}:</Text> {v}</div>
+        ))}
+      </div>
+    )
+  }
+
+  const changes = parsed
   return (
     <div style={{ fontSize: 12 }}>
       {changes.map((c, i) => (
