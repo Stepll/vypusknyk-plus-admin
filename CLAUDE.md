@@ -124,6 +124,7 @@ src/
     ├── dashboard/DashboardPage.tsx  # 9 блоків: Stats, Статуси+Recent, Distributions, Charts,
     │                                # TopItems+LowStock, Deliveries, Designs, TopProducts, SalesByCategory
     ├── orders/
+    │   ├── OrderBoardPage.tsx     # Канбан-дошка: колонки за статусами
     │   ├── OrdersPage.tsx         # Таблиця замовлень (ID + № колонки)
     │   └── OrderDetailPage.tsx
     ├── products/
@@ -258,6 +259,7 @@ src/
 /                   → DashboardPage
 /chats              → ChatsPage
 /orders             → OrdersPage
+/orders/board       → OrderBoardPage
 /orders/:id         → OrderDetailPage
 /products           → ProductsPage
 /products/:id       → ProductEditPage
@@ -350,6 +352,7 @@ src/
 | Метод  | Шлях                                                  | Опис                                     |
 |--------|-------------------------------------------------------|------------------------------------------|
 | GET    | /api/v1/admin/orders                                  | Всі замовлення (paginated, фільтр status)|
+| GET    | /api/v1/admin/orders/board                            | Дошка: колонки статусів із картками      |
 | GET    | /api/v1/admin/orders/{id}                             | Деталі замовлення                        |
 | PATCH  | /api/v1/admin/orders/{id}/status                      | Оновити статус                           |
 | GET    | /api/v1/admin/products                                | Всі продукти (з IsDeleted)               |
@@ -769,6 +772,8 @@ src/
 - `chatStore.connect()` викликається в `AdminLayout` `useEffect` при монтуванні; `chatStore.unreadCount` — computed (sum unread по conversations)
 
 **Безкоштовна доставка**: `order.freeDelivery` фіксується при створенні замовлення, у формі накладної вона обирає «Доставку платить: Магазин». Способи оплати вмикаються в «Методи оплати» (накладний платіж зараз вимкнено).
+
+**Дошка замовлень**: `pages/orders/OrderBoardPage.tsx`, перетягування без бібліотек, для телефона й клавіатури є меню на картці. Порядок задає сервер: спершу з отриманою передоплатою, далі найстаріші; завершені видно 2 тижні. Перед перенесенням у «Виробництво» й «Відправлено» питає підтвердження, бо покупцю йде лист. Оновлюється раз на хвилину.
 
 **Облік оплати**: `pages/orders/PaymentCard.tsx` (записати й видалити оплату), `PaymentTag.tsx` (позначка в списку й деталях), прапорець «Чекає оплати» у списку замовлень. Післяплата в новій накладній дорівнює неоплаченому залишку, для повної оплати на рахунок вона 0. Реквізити: група `payment` у «Налаштування магазину».
 

@@ -118,6 +118,31 @@ export interface AdminOrder {
   promoCodeDiscountValue: number | null
 }
 
+export interface OrderBoardCard {
+  id: number
+  orderNumber: string
+  createdAt: string
+  customerName: string
+  city?: string
+  deliveryMethodName: string
+  total: number
+  requiredPrepayment: number
+  paidAmount: number
+  comment?: string
+  hasEmail: boolean
+  /** There is a waybill or a parcel number */
+  hasParcel: boolean
+  items: { name: string; quantity: number }[]
+}
+
+export interface OrderBoardColumn {
+  id: number
+  name: string
+  color: string
+  isFinal: boolean
+  orders: OrderBoardCard[]
+}
+
 export interface ProductCategoryResponse {
   id: number
   name: string

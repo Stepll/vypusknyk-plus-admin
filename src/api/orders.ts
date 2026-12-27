@@ -1,5 +1,5 @@
 import { apiFetch } from './client'
-import type { AdminOrder, OrderPayment, PagedResponse } from './types'
+import type { AdminOrder, OrderBoardColumn, OrderPayment, PagedResponse } from './types'
 
 export const getOrders = (page = 1, pageSize = 20, status?: string, awaitingPayment = false) => {
   const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) })
@@ -7,6 +7,9 @@ export const getOrders = (page = 1, pageSize = 20, status?: string, awaitingPaym
   if (awaitingPayment) params.set('awaitingPayment', 'true')
   return apiFetch<PagedResponse<AdminOrder>>(`/api/v1/admin/orders?${params}`)
 }
+
+/** Columns by status; the server puts orders with a received prepayment first */
+export const getOrderBoard = () => apiFetch<OrderBoardColumn[]>('/api/v1/admin/orders/board')
 
 export const getOrder = (id: number) =>
   apiFetch<AdminOrder>(`/api/v1/admin/orders/${id}`)

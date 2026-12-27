@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import {
   Button, Card, Col, Row, Select, Tag, Spin, message, Descriptions,
 } from 'antd'
@@ -189,6 +189,7 @@ function OrderItemRow({ item }: { item: AdminOrderItem }) {
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const back = (useLocation().state as { from?: string } | null)?.from ?? '/orders'
   const [order, setOrder] = useState<AdminOrder | null>(null)
   const [statuses, setStatuses] = useState<OrderStatusResponse[]>([])
   const [loading, setLoading] = useState(true)
@@ -237,7 +238,7 @@ export default function OrderDetailPage() {
     <div>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 28 }}>
-        <Button icon={<ArrowLeftOutlined />} type="text" onClick={() => navigate('/orders')} />
+        <Button icon={<ArrowLeftOutlined />} type="text" onClick={() => navigate(back)} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1 }}>
           <div style={{
             width: 40, height: 40, borderRadius: 10,

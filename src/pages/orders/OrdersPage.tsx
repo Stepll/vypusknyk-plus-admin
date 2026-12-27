@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { observer } from 'mobx-react-lite'
 import { Checkbox, Table, Tag, Select } from 'antd'
-import { ShoppingCartOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { ordersStore } from '../../stores/OrdersStore'
 import { getOrderStatuses } from '../../api/orderStatuses'
 import type { AdminOrder, OrderStatusResponse } from '../../api/types'
+import OrdersHeader from './OrdersHeader'
 import PaymentTag from './PaymentTag'
 
 function statusColor(hex: string): string {
@@ -103,33 +103,18 @@ const OrdersPage = observer(() => {
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 24 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{
-            width: 40, height: 40, borderRadius: 10,
-            background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 18,
-          }}>
-            <ShoppingCartOutlined />
-          </div>
-          <div>
-            <h2 style={{ fontSize: 20, fontWeight: 600, color: '#1a1a2e', margin: 0 }}>Замовлення</h2>
-            <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>Управління замовленнями клієнтів</p>
-          </div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Checkbox checked={ordersStore.awaitingPayment} onChange={e => ordersStore.setAwaitingPayment(e.target.checked)}>
-            Чекає оплати
-          </Checkbox>
-          <Select
-            value={ordersStore.statusFilter}
-            options={filterOptions}
-            style={{ width: 180 }}
-            onChange={val => ordersStore.setStatusFilter(val)}
-            placeholder="Фільтр за статусом"
-          />
-        </div>
-      </div>
+      <OrdersHeader view="list">
+        <Checkbox checked={ordersStore.awaitingPayment} onChange={e => ordersStore.setAwaitingPayment(e.target.checked)}>
+          Чекає оплати
+        </Checkbox>
+        <Select
+          value={ordersStore.statusFilter}
+          options={filterOptions}
+          style={{ width: 180 }}
+          onChange={val => ordersStore.setStatusFilter(val)}
+          placeholder="Фільтр за статусом"
+        />
+      </OrdersHeader>
       <Table
         rowKey="id"
         dataSource={ordersStore.orders}
