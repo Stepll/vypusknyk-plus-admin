@@ -8,6 +8,7 @@ import {
   type Font,
 } from '../constants/ribbonRules'
 import './RibbonEditorPreview.css'
+import { cleanSvg } from '../utils/cleanSvg'
 
 function darkenHex(hex: string, amount: number): string {
   const r = parseInt(hex.slice(1, 3), 16) / 255
@@ -88,7 +89,7 @@ function EmblemFromUrl({ url, color, opacity = 0.92 }: { url: string; color: str
     fetch(url)
       .then(r => r.text())
       .then(text => {
-        const inner = text.match(/<svg[^>]*>([\s\S]*)<\/svg>/i)?.[1] ?? ''
+        const inner = cleanSvg(text).match(/<svg[^>]*>([\s\S]*)<\/svg>/i)?.[1] ?? ''
         const entry = { inner, ...parseSvgViewBox(text) }
         _svgCache.set(url, entry)
         apply(entry)

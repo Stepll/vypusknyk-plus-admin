@@ -11,6 +11,8 @@ const MAX_RETRY_DELAY = 30_000
 class ChatStore {
   conversations: ChatConversationListItem[] = []
   messages = new Map<number, ChatMessageDto[]>()
+  // Conversations with older messages left on the server
+  hasEarlier = new Set<number>()
   activeConversationId: number | null = null
   isWidgetOpen = false
   isConnected = false
@@ -104,6 +106,7 @@ class ChatStore {
     this.isConnected = false
     this.conversations = []
     this.messages.clear()
+    this.hasEarlier.clear()
     this.activeConversationId = null
     conn?.stop().catch(() => {})
   }
@@ -127,8 +130,24 @@ class ChatStore {
   // Always reloads: a conversation opened earlier may have missed messages
   private async loadConversation(id: number) {
     await this.connection?.invoke('JoinConversation', id)
-    this.addMessages(id, await api.getConversationMessages(id))
+    const latest = await api.getConversationMessages(id)
+    runInAction(() => {
+      const first = this.messages.get(id)?.[0]?.id
+      // More than a page came while offline: start over, otherwise there would be a hole in the middle
+      if (first && latest.length === api.CHAT_PAGE && !this.messages.get(id)?.some(m => m.id >= latest[0].id)) this.messages.delete(id)
+      if (!this.messages.has(id) && latest.length === api.CHAT_PAGE) this.hasEarlier.add(id)
+    })
+    this.addMessages(id, latest)
     if (this.visiblePanels > 0) await this.markRead(id)
+  }
+
+  async loadEarlier() {
+    const id = this.activeConversationId
+    const first = this.activeMessages[0]
+    if (!id || !first) return
+    const page = await api.getConversationMessages(id, first.id)
+    runInAction(() => { if (page.length < api.CHAT_PAGE) this.hasEarlier.delete(id) })
+    this.addMessages(id, page)
   }
 
   async sendMessage(text: string) {

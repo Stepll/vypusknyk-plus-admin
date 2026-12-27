@@ -24,5 +24,8 @@ export interface ChatConversationListItem {
 export const getConversations = () =>
   apiFetch<ChatConversationListItem[]>('/api/v1/admin/chats')
 
-export const getConversationMessages = (id: number) =>
-  apiFetch<ChatMessageDto[]>(`/api/v1/admin/chats/${id}/messages`)
+// The server gives out this many messages at once
+export const CHAT_PAGE = 200
+
+export const getConversationMessages = (id: number, before?: number) =>
+  apiFetch<ChatMessageDto[]>(`/api/v1/admin/chats/${id}/messages${before ? `?before=${before}` : ''}`)

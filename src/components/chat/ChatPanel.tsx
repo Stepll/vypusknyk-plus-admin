@@ -16,7 +16,7 @@ const ChatPanel = observer(({ compact = false }: Props) => {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [chatStore.activeMessages.length])
+  }, [chatStore.activeMessages.at(-1)?.id, chatStore.activeConversationId])
 
   useEffect(() => {
     chatStore.panelShown()
@@ -106,6 +106,13 @@ const ChatPanel = observer(({ compact = false }: Props) => {
 
             {/* Повідомлення */}
             <div style={{ flex: 1, overflowY: 'auto', padding: compact ? '8px 10px' : '16px 20px' }}>
+              {chatStore.activeConversationId !== null && chatStore.hasEarlier.has(chatStore.activeConversationId) && (
+                <div style={{ textAlign: 'center', marginBottom: 12 }}>
+                  <Button size="small" onClick={() => chatStore.loadEarlier().catch(() => message.error('Не вдалося завантажити повідомлення'))}>
+                    Показати попередні
+                  </Button>
+                </div>
+              )}
               {chatStore.activeMessages.map(msg => {
                 const isAdmin = msg.senderType === 'Admin'
                 return (
