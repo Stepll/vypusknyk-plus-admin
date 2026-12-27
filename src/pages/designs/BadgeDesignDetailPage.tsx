@@ -209,7 +209,7 @@ export default function BadgeDesignDetailPage() {
 
       {/* Design params */}
       <Card title="Параметри дизайну">
-        <Descriptions column={2} bordered size="small">
+        <Descriptions column={{ xs: 1, sm: 2 }} bordered size="small">
           <Descriptions.Item label="Верхній напис">{state.topText || '—'}</Descriptions.Item>
           <Descriptions.Item label="Нижній напис">{state.bottomText || '—'}</Descriptions.Item>
           <Descriptions.Item label="Колір тексту">

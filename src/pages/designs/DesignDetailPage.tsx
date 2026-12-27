@@ -125,7 +125,7 @@ export default function DesignDetailPage() {
 
       {/* Design params */}
       <Card title="Параметри дизайну" style={{ marginBottom: 20 }}>
-        <Descriptions column={2} bordered size="small">
+        <Descriptions column={{ xs: 1, sm: 2 }} bordered size="small">
           <Descriptions.Item label="Основний текст">{state.mainText || '—'}</Descriptions.Item>
           <Descriptions.Item label="Школа">{state.school || '—'}</Descriptions.Item>
           <Descriptions.Item label="Колір">

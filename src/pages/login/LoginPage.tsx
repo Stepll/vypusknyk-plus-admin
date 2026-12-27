@@ -29,7 +29,7 @@ export default function LoginPage() {
       justifyContent: 'center',
       background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%)',
     }}>
-      <Card style={{ width: 400, borderRadius: 16, boxShadow: '0 20px 60px rgba(0,0,0,0.35)', border: 'none' }}>
+      <Card style={{ width: 'min(400px, calc(100vw - 32px))', borderRadius: 16, boxShadow: '0 20px 60px rgba(0,0,0,0.35)', border: 'none' }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <div style={{ fontSize: 44, lineHeight: 1, marginBottom: 10 }}>🎓</div>
           <h1 style={{ fontSize: 22, fontWeight: 700, color: '#1a1a2e', margin: 0 }}>Випускник+</h1>

@@ -16,3 +16,40 @@ body {
 .ant-menu-dark.ant-menu-inline .ant-menu-sub {
   background: transparent !important;
 }
+
+.admin-burger.ant-btn {
+  display: none;
+}
+
+.admin-content {
+  margin: 24px;
+}
+
+.admin-page {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px 28px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  min-height: calc(100vh - 56px - 48px);
+}
+
+.chats-page__panel {
+  margin: 0 -28px -24px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.chat-panel {
+  height: calc(100vh - 56px - 48px - 48px);
+}
+
+.chat-panel--compact {
+  height: 440px;
+}
+
+.chat-panel__back.ant-btn {
+  display: none;
+}
+
+.phone-show {
+  display: none;
+}

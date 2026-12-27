@@ -95,3 +95,29 @@
   margin: 4px 0 6px;
   overflow-wrap: anywhere;
 }
+
+/* On a phone one column fills the screen, the next one looks out from the side */
+@media (max-width: 1100px) {
+  .order-board {
+    scroll-snap-type: x mandatory;
+    margin: 0 -16px;
+    padding: 0 16px 8px;
+    scroll-padding: 0 16px;
+  }
+
+  .order-board__column {
+    flex: 0 0 min(320px, 86%);
+    scroll-snap-align: start;
+  }
+
+  .order-board__list {
+    height: auto;
+    min-height: 200px;
+    max-height: calc(100dvh - 150px);
+  }
+
+  .order-card .ant-btn {
+    width: 36px;
+    height: 36px;
+  }
+}

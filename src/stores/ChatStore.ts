@@ -127,6 +127,11 @@ class ChatStore {
     if (this.isConnected) await this.loadConversation(id)
   }
 
+  /** Back to the list on a phone */
+  closeConversation() {
+    this.activeConversationId = null
+  }
+
   // Always reloads: a conversation opened earlier may have missed messages
   private async loadConversation(id: number) {
     await this.connection?.invoke('JoinConversation', id)

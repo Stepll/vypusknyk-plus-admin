@@ -163,10 +163,10 @@ function OrderItemRow({ item }: { item: AdminOrderItem }) {
         <span style={{ color: '#8c8c8c', fontSize: 13, width: 60, textAlign: 'center' }}>
           × {item.quantity}
         </span>
-        <span style={{ fontSize: 13, width: 80, textAlign: 'right', color: '#8c8c8c' }}>
+        <span className="phone-hide" style={{ fontSize: 13, width: 80, textAlign: 'right', color: '#8c8c8c' }}>
           {item.price.toFixed(2)} ₴
         </span>
-        <span style={{ fontSize: 14, fontWeight: 600, width: 90, textAlign: 'right' }}>
+        <span style={{ fontSize: 14, fontWeight: 600, width: 90, textAlign: 'right', whiteSpace: 'nowrap' }}>
           {subtotal.toFixed(2)} ₴
         </span>
       </div>
@@ -248,7 +248,7 @@ export default function OrderDetailPage() {
             <ShoppingOutlined />
           </div>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0 8px' }}>
               <h2 style={{ fontSize: 20, fontWeight: 600, color: '#1a1a2e', margin: 0 }}>
                 Замовлення #{order.orderNumber}
               </h2>
@@ -286,7 +286,7 @@ export default function OrderDetailPage() {
               <div style={{ width: 24 }} />
               <div style={{ flex: 1 }}>Назва</div>
               <div style={{ width: 60, textAlign: 'center' }}>К-сть</div>
-              <div style={{ width: 80, textAlign: 'right' }}>Ціна</div>
+              <div className="phone-hide" style={{ width: 80, textAlign: 'right' }}>Ціна</div>
               <div style={{ width: 90, textAlign: 'right' }}>Сума</div>
             </div>
 

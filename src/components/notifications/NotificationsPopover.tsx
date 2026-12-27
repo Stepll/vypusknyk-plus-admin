@@ -74,7 +74,7 @@ const NotificationsContent = observer(({ onClose }: { onClose: () => void }) => 
   const { notifications, unreadCount } = notificationsStore
 
   return (
-    <div style={{ width: 360 }}>
+    <div style={{ width: 'min(360px, calc(100vw - 48px))' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 4px 8px' }}>
         <Typography.Text strong style={{ fontSize: 14 }}>
           Сповіщення {unreadCount > 0 && <span style={{ color: '#4f46e5' }}>({unreadCount})</span>}

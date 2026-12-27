@@ -205,7 +205,7 @@ export default function CategoriesPage() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+      <div className="phone-stack" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
         <div style={{ background: '#fff', borderRadius: 12, padding: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <span style={{ fontWeight: 600 }}>Категорії</span>
@@ -245,7 +245,7 @@ export default function CategoriesPage() {
             />
           ) : (
             <div style={{ color: '#8c8c8c', textAlign: 'center', paddingTop: 40, fontSize: 13 }}>
-              Оберіть категорію зліва
+              Оберіть категорію зі списку
             </div>
           )}
         </div>

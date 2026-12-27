@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { observer } from 'mobx-react-lite'
 import { Input, Badge, Avatar, Empty, Spin, Button, message } from 'antd'
-import { SendOutlined, UserOutlined, MessageOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, SendOutlined, UserOutlined, MessageOutlined } from '@ant-design/icons'
 import { chatStore } from '../../stores/ChatStore'
 import type { ChatConversationListItem } from '../../api/chat'
 
@@ -46,9 +46,12 @@ const ChatPanel = observer(({ compact = false }: Props) => {
   }
 
   return (
-    <div style={{ display: 'flex', height: compact ? 440 : 'calc(100vh - 56px - 48px - 48px)', overflow: 'hidden' }}>
+    <div
+      className={`chat-panel${compact ? ' chat-panel--compact' : ''}${chatStore.activeConversationId ? ' chat-panel--open' : ''}`}
+      style={{ display: 'flex', overflow: 'hidden' }}
+    >
       {/* Список чатів */}
-      <div style={{
+      <div className="chat-panel__list" style={{
         width: compact ? 220 : 280,
         borderRight: '1px solid #f0f0f0',
         overflowY: 'auto',
@@ -73,7 +76,7 @@ const ChatPanel = observer(({ compact = false }: Props) => {
       </div>
 
       {/* Вікно повідомлень */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div className="chat-panel__talk" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {!chatStore.activeConversationId ? (
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#bfbfbf' }}>
             <div style={{ textAlign: 'center' }}>
@@ -93,6 +96,7 @@ const ChatPanel = observer(({ compact = false }: Props) => {
               gap: 10,
               flexShrink: 0,
             }}>
+              <Button className="chat-panel__back" type="text" icon={<ArrowLeftOutlined />} aria-label="До списку чатів" onClick={() => chatStore.closeConversation()} />
               <Avatar size={compact ? 28 : 32} icon={<UserOutlined />} style={{ background: '#4f46e5' }} />
               <div>
                 <div style={{ fontWeight: 600, fontSize: compact ? 13 : 14, lineHeight: 1.2 }}>
@@ -211,7 +215,7 @@ const ConversationItem = ({ conv, active, compact, onClick }: ConvItemProps) => 
       <Avatar size={compact ? 28 : 32} icon={<UserOutlined />} style={{ background: active ? '#4f46e5' : '#8c8c8c', flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontWeight: 600, fontSize: compact ? 12 : 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 110 }}>
+          <span style={{ fontWeight: 600, fontSize: compact ? 12 : 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {conv.userFullName}
           </span>
           <Badge count={conv.unreadCount} size="small" style={{ background: '#4f46e5' }} />

@@ -1,0 +1,167 @@
+/* The whole admin panel on a phone or a small tablet. Pages keep their own layout for a computer. */
+
+/* A wide table scrolls inside itself, not together with the page */
+.admin-page .ant-table-content {
+  overflow-x: auto;
+}
+
+@media (max-width: 1100px) {
+  .admin-sider.ant-layout-sider {
+    display: none;
+  }
+
+  .admin-burger.ant-btn {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+
+  .admin-header.ant-layout-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 0 12px !important;
+  }
+
+  .admin-hello,
+  .admin-logout-text {
+    display: none;
+  }
+
+  .admin-header .ant-btn {
+    min-width: 40px;
+    height: 40px !important;
+  }
+
+  .admin-content {
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* The space below keeps the chat button off the last row */
+  .admin-page {
+    border-radius: 0;
+    padding: 16px 16px 88px;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* Titles and buttons at the top of a page go to several lines */
+  .admin-page > div > div:first-child {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  .ant-table-content > table {
+    width: max-content !important;
+    min-width: 100% !important;
+  }
+
+  .ant-table-cell {
+    max-width: 280px;
+  }
+
+  .admin-page .ant-space {
+    flex-wrap: wrap;
+  }
+
+  /* Cards that go one under another keep a gap; form fields have their own */
+  .admin-page .ant-row:not(.ant-form-item-row, .ant-form .ant-row) {
+    row-gap: 16px;
+  }
+
+  .phone-show {
+    display: block;
+  }
+
+  /* A long title must not squeeze the coloured icon next to it */
+  .admin-page div:has(> .anticon:only-child) {
+    flex-shrink: 0;
+  }
+
+  .phone-hide {
+    display: none !important;
+  }
+
+  /* Blocks side by side go one under another, a block too wide for the screen scrolls inside itself */
+  .phone-stack {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .phone-stack > * {
+    flex: none !important;
+    width: auto !important;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .phone-small-chart {
+    zoom: 0.68;
+  }
+
+  .ant-drawer-content-wrapper {
+    max-width: 100vw;
+  }
+
+  /* Safari on a phone zooms the page into a field with letters smaller than 16px */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .chats-page__panel {
+    margin: 0 -16px -88px;
+  }
+
+  .chat-panel {
+    height: calc(100dvh - 56px - 77px);
+  }
+
+  .chat-panel--compact {
+    height: min(440px, calc(100dvh - 120px));
+  }
+
+  /* One thing at a time: the list or the conversation */
+  .chat-panel .chat-panel__list {
+    width: 100% !important;
+  }
+
+  .chat-panel--open .chat-panel__list,
+  .chat-panel:not(.chat-panel--open) .chat-panel__talk {
+    display: none !important;
+  }
+
+  .chat-panel__back.ant-btn {
+    display: inline-flex;
+  }
+
+  .chat-widget {
+    right: 12px !important;
+    bottom: 12px !important;
+  }
+}
+
+/* Form fields placed side by side go one under another. Columns with their own phone width (xs) stay. */
+@media (max-width: 600px) {
+  .admin-page .ant-row > .ant-col[class*="ant-col-"]:not([class*="ant-col-xs-"]) {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+/* The smallest phones */
+@media (max-width: 380px) {
+  .admin-page .ant-card .ant-card-body {
+    padding: 16px 12px;
+  }
+
+  .admin-page .ant-btn {
+    height: auto;
+    min-height: 24px;
+    max-width: 100%;
+    white-space: normal;
+  }
+}

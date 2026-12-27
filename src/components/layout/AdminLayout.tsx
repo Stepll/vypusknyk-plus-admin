@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Layout, Menu, Button, Avatar, Tag, Result } from 'antd'
+import { Layout, Menu, Button, Avatar, Drawer, Tag, Result } from 'antd'
 import {
   DashboardOutlined, ShoppingCartOutlined, AppstoreOutlined, TeamOutlined,
   LogoutOutlined, HeartOutlined, CrownOutlined, InboxOutlined, HistoryOutlined,
@@ -7,7 +7,7 @@ import {
   CreditCardOutlined, CheckCircleOutlined, ToolOutlined, SafetyCertificateOutlined,
   TruckOutlined, ShopOutlined, FileTextOutlined, ExperimentOutlined, FormatPainterOutlined,
   PrinterOutlined, FontSizeOutlined, PictureOutlined, ApartmentOutlined, BellOutlined,
-  PercentageOutlined, GiftOutlined, TrophyOutlined, SlidersOutlined,
+  PercentageOutlined, GiftOutlined, MenuOutlined, TrophyOutlined, SlidersOutlined,
 } from '@ant-design/icons'
 import { Navigate, useNavigate, useLocation, Outlet } from 'react-router-dom'
 import { observer } from 'mobx-react-lite'
@@ -19,6 +19,8 @@ import SecurityDrawer from '../security/SecurityDrawer'
 import NotificationsPopover from '../notifications/NotificationsPopover'
 
 const { Header, Sider, Content } = Layout
+
+const NAV_BACKGROUND = 'linear-gradient(180deg, #1e1b4b 0%, #312e81 60%, #1e1b4b 100%)'
 
 const ROUTE_KEYS = [
   '/settings/constructor/certificates/templates/',
@@ -204,6 +206,7 @@ function pageKeyFor(pathname: string): string | undefined {
 }
 
 const AdminLayout = observer(() => {
+  const [navOpen, setNavOpen] = useState(false)
   const [securityOpen, setSecurityOpen] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -239,38 +242,56 @@ const AdminLayout = observer(() => {
   const firstAllowed = PAGES.find(p => p.pageKey && authStore.canOpen(p.pageKey))
   if (!canOpen && pathname === '/' && firstAllowed) return <Navigate to={firstAllowed.key} replace />
 
+  const nav = (
+    <>
+      <div style={{
+        padding: '20px 20px 16px',
+        borderBottom: '1px solid rgba(255,255,255,0.08)',
+        marginBottom: 8,
+      }}>
+        <div style={{ fontSize: 26, lineHeight: 1, marginBottom: 6 }}>🎓</div>
+        <div style={{ color: '#fff', fontWeight: 700, fontSize: 15, lineHeight: 1.3 }}>Випускник+</div>
+        <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 11, marginTop: 2 }}>Панель адміна</div>
+      </div>
+      <Menu
+        theme="dark"
+        mode="inline"
+        selectedKeys={[selectedKey]}
+        openKeys={openKeys}
+        onOpenChange={keys => setOpenKeys(keys as string[])}
+        items={menuItems}
+        onClick={({ key }) => { if (!['settings', 'constructor', 'constructor-ribbons', 'constructor-badges', 'info-pages', 'content', 'discounts'].includes(key)) { setNavOpen(false); navigate(key) } }}
+        style={{ background: 'transparent', border: 'none' }}
+      />
+    </>
+  )
+
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Sider
+        className="admin-sider"
         width={260}
         style={{
-          background: 'linear-gradient(180deg, #1e1b4b 0%, #312e81 60%, #1e1b4b 100%)',
+          background: NAV_BACKGROUND,
           boxShadow: '2px 0 8px rgba(0,0,0,0.18)',
           overflowY: 'auto',
         }}
       >
-        <div style={{
-          padding: '20px 20px 16px',
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
-          marginBottom: 8,
-        }}>
-          <div style={{ fontSize: 26, lineHeight: 1, marginBottom: 6 }}>🎓</div>
-          <div style={{ color: '#fff', fontWeight: 700, fontSize: 15, lineHeight: 1.3 }}>Випускник+</div>
-          <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: 11, marginTop: 2 }}>Панель адміна</div>
-        </div>
-        <Menu
-          theme="dark"
-          mode="inline"
-          selectedKeys={[selectedKey]}
-          openKeys={openKeys}
-          onOpenChange={keys => setOpenKeys(keys as string[])}
-          items={menuItems}
-          onClick={({ key }) => { if (!['settings', 'constructor', 'constructor-ribbons', 'constructor-badges', 'info-pages', 'content', 'discounts'].includes(key)) navigate(key) }}
-          style={{ background: 'transparent', border: 'none' }}
-        />
+        {nav}
       </Sider>
+      {/* The same menu on a phone */}
+      <Drawer
+        placement="left"
+        width={280}
+        open={navOpen}
+        onClose={() => setNavOpen(false)}
+        closable={false}
+        styles={{ body: { padding: 0, background: NAV_BACKGROUND } }}
+      >
+        {nav}
+      </Drawer>
       <Layout style={{ background: '#f0f2f5' }}>
-        <Header style={{
+        <Header className="admin-header" style={{
           background: '#fff',
           padding: '0 24px',
           boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
@@ -279,7 +300,8 @@ const AdminLayout = observer(() => {
           justifyContent: 'space-between',
           height: 56,
         }}>
-          <span style={{ color: '#8c8c8c', fontSize: 13 }}>
+          <Button className="admin-burger" type="text" icon={<MenuOutlined />} aria-label="Меню" onClick={() => setNavOpen(true)} />
+          <span className="admin-hello" style={{ color: '#8c8c8c', fontSize: 13 }}>
             Вітаємо, <strong style={{ color: '#262626' }}>{authStore.admin?.fullName}</strong>
             {authStore.admin?.role && (
               <Tag color={authStore.admin.role.color} style={{ marginLeft: 8, fontSize: 11 }}>
@@ -300,19 +322,14 @@ const AdminLayout = observer(() => {
               size="small"
               onClick={() => { authStore.logout(); navigate('/login') }}
               style={{ color: '#8c8c8c' }}
+              aria-label="Вийти"
             >
-              Вийти
+              <span className="admin-logout-text">Вийти</span>
             </Button>
           </div>
         </Header>
-        <Content style={{ margin: '24px' }}>
-          <div style={{
-            background: '#fff',
-            borderRadius: 12,
-            padding: '24px 28px',
-            boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
-            minHeight: 'calc(100vh - 56px - 48px)',
-          }}>
+        <Content className="admin-content">
+          <div className="admin-page">
             {canOpen
               ? <Outlet />
               : <Result status="403" title="Немає доступу" subTitle="Ваша роль не має прав на цю сторінку. Зверніться до SuperAdmin." />}

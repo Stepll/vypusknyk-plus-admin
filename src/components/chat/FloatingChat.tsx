@@ -16,7 +16,7 @@ const FloatingChat = observer(() => {
     <>
       {/* Floating button */}
       {!chatStore.isWidgetOpen && (
-        <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1000 }}>
+        <div className="chat-fab" style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1000 }}>
           <Tooltip title="Чати" placement="left">
             <Badge count={chatStore.unreadCount} size="small" style={{ background: '#ef4444' }}>
               <Button
@@ -40,12 +40,13 @@ const FloatingChat = observer(() => {
 
       {/* Widget panel */}
       {chatStore.isWidgetOpen && (
-        <div style={{
+        <div className="chat-widget" style={{
           position: 'fixed',
           bottom: 24,
           right: 24,
           zIndex: 1000,
           width: 520,
+          maxWidth: 'calc(100vw - 24px)',
           background: '#fff',
           borderRadius: 16,
           boxShadow: '0 8px 40px rgba(0,0,0,0.18)',

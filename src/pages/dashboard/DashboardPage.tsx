@@ -134,7 +134,7 @@ function StatsBlock() {
       {loading || !stats ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: 32 }}><Spin /></div>
       ) : (
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div className="phone-stack" style={{ display: 'flex', gap: 10 }}>
           <MetricCard label="Дохід" metric={stats.revenue} format={fmtCurrency} />
           <MetricCard label="Замовлення" metric={stats.ordersCount} format={fmtCount} />
           <MetricCard label="Середній чек" metric={stats.avgCheck} format={fmtCurrency} />
@@ -238,7 +238,7 @@ function DistributionsBlock() {
       {loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: 40 }}><Spin /></div>
       ) : (
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div className="phone-stack" style={{ display: 'flex', gap: 10 }}>
           {subBlocks.map(block => (
             <div key={block.title} style={{ flex: 1, background: '#fff', borderRadius: 14, padding: '14px 16px', boxShadow: '0 1px 4px rgba(0,0,0,0.07)' }}>
               <div style={{ fontSize: 11, fontWeight: 600, color: '#9ca3af', marginBottom: 10 }}>{block.title.toUpperCase()}</div>
@@ -273,7 +273,7 @@ function ChartsBlock() {
       {loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: 40 }}><Spin /></div>
       ) : (
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div className="phone-stack" style={{ display: 'flex', gap: 10 }}>
           <div style={{ ...chartStyle, flex: 1 }}>
             <div style={{ fontSize: 11, fontWeight: 600, color: '#9ca3af', marginBottom: 8 }}>ЗАМОВЛЕННЯ</div>
             <ResponsiveContainer width="100%" height={200}>
@@ -346,7 +346,7 @@ function TopItemsBlock() {
       {loading || !data ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: 32 }}><Spin /></div>
       ) : (
-        <div style={{ display: 'flex', gap: 10, flex: 1 }}>
+        <div className="phone-stack" style={{ display: 'flex', gap: 10, flex: 1 }}>
           <div style={{
             width: 110, flexShrink: 0, background: '#fff', borderRadius: 14,
             padding: '16px 10px', boxShadow: '0 1px 4px rgba(0,0,0,0.07)',
@@ -463,7 +463,7 @@ function DesignsBlock() {
       {loading || !data ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: 32 }}><Spin /></div>
       ) : (
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div className="phone-stack" style={{ display: 'flex', gap: 10 }}>
           {/* Count card */}
           <div style={{
             width: 120, flexShrink: 0, background: '#fff', borderRadius: 14,
@@ -609,7 +609,7 @@ function SalesByCategoryBlock() {
 
   return (
     <div style={{ background: '#f3f4f6', borderRadius: 16, padding: 14 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
         <span style={{ fontSize: 13, fontWeight: 600, color: '#374151' }}>Продажі за категоріями</span>
         <PeriodSwitcher value={period} onChange={v => setPeriod(v as SalesCategoryPeriod)} options={SALES_PERIOD_OPTIONS} />
       </div>
@@ -621,7 +621,7 @@ function SalesByCategoryBlock() {
           Немає даних про продажі за цей період
         </div>
       ) : (
-        <div style={{ display: 'flex', gap: 12 }}>
+        <div className="phone-stack" style={{ display: 'flex', gap: 12 }}>
           {/* Left panel */}
           <div style={{ width: 230, flexShrink: 0, background: '#fff', borderRadius: 14, padding: 16, boxShadow: '0 1px 4px rgba(0,0,0,0.07)', minHeight: 360 }}>
             {hovered ? (
@@ -676,7 +676,7 @@ function SalesByCategoryBlock() {
 
           {/* Right panel — chart */}
           <div style={{ flex: 1, background: '#fff', borderRadius: 14, padding: 16, boxShadow: '0 1px 4px rgba(0,0,0,0.07)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-            <PieChart width={420} height={380}>
+            <PieChart className="phone-small-chart" width={420} height={380}>
               <Pie
                 data={innerData}
                 cx={210} cy={190}

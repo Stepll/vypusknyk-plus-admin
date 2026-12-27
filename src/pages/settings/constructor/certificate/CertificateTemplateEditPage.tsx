@@ -148,7 +148,7 @@ export default function CertificateTemplateEditPage() {
         </Button>
       </div>
 
-      <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+      <div className="phone-stack" style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
         {/* ── Left: board ── */}
         <div style={{ flex: '0 0 auto' }}>
           {/* Orientation switcher */}

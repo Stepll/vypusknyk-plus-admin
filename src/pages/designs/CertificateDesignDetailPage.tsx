@@ -133,7 +133,7 @@ export default function CertificateDesignDetailPage() {
         </Popconfirm>
       </div>
 
-      <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+      <div className="phone-stack" style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
         {/* Left: preview + downloads */}
         <div style={{ flex: '0 0 auto', maxWidth: 640 }}>
           <Card

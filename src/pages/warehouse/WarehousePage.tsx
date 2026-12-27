@@ -715,7 +715,7 @@ const WarehousePage = observer(() => {
           { title: 'Мало (< 10 шт)', value: store.stats?.lowStockCount ?? 0, suffix: 'позицій', icon: <WarningOutlined />, color: '#D97706' },
           { title: 'Категорій товарів', value: store.stats?.categoryCount ?? 0, suffix: '', icon: <AppstoreOutlined />, color: '#059669' },
         ].map(s => (
-          <Col span={6} key={s.title}>
+          <Col xs={12} md={6} key={s.title}>
             <Card>
               <Statistic title={s.title} value={s.value} suffix={s.suffix}
                 prefix={<span style={{ color: s.color }}>{s.icon}</span>}

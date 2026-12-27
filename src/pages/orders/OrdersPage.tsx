@@ -29,13 +29,22 @@ const OrdersPage = observer(() => {
   ]
 
   const columns = [
-    { title: 'ID', dataIndex: 'id', key: 'id', width: 70 },
+    { title: 'ID', dataIndex: 'id', key: 'id', width: 70, responsive: ['md' as const] },
     { title: '№', dataIndex: 'orderNumber', key: 'orderNumber', width: 80 },
     {
       title: 'Клієнт',
       key: 'client',
-      render: (_: unknown, r: AdminOrder) =>
-        r.isAnonymous ? r.email ?? 'Гість' : r.recipient.fullName,
+      render: (_: unknown, r: AdminOrder) => (
+        <>
+          {r.isAnonymous ? r.email ?? 'Гість' : r.recipient.fullName}
+          {/* These columns are off the screen on a phone */}
+          <div className="phone-show" style={{ marginTop: 4 }}>
+            <strong style={{ marginRight: 8 }}>{r.total} грн</strong>
+            <PaymentTag order={r} />
+            <span style={{ color: '#8c8c8c', marginLeft: 8 }}>{r.status}</span>
+          </div>
+        </>
+      ),
     },
     {
       title: 'Сума',

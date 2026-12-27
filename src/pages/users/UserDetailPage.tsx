@@ -408,7 +408,7 @@ export default function UserDetailPage() {
             <UserOutlined />
           </div>
           <div>
-            <h2 style={{ fontSize: 20, fontWeight: 600, color: '#1a1a2e', margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h2 style={{ fontSize: 20, fontWeight: 600, color: '#1a1a2e', margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
               {user.fullName}
               {user.isGuest
                 ? <Tag color="orange" style={{ fontWeight: 400, fontSize: 12 }}>Гість</Tag>
@@ -517,7 +517,7 @@ export default function UserDetailPage() {
             <Row gutter={32}>
               {/* Column 1: Name, Phone, Email */}
               <Col xs={24} md={14}>
-                <div style={{ display: 'grid', gridTemplateColumns: '80px 1fr', border: '1px solid #f0f0f0', borderRadius: 8, overflow: 'hidden' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '92px minmax(0, 1fr)', overflowWrap: 'anywhere', border: '1px solid #f0f0f0', borderRadius: 8, overflow: 'hidden' }}>
 
                   {/* Name */}
                   <div style={{ padding: '10px 14px', borderBottom: '1px solid #f0f0f0', color: '#8c8c8c', fontSize: 13, display: 'flex', alignItems: 'flex-start', paddingTop: 14 }}>Імʼя</div>
