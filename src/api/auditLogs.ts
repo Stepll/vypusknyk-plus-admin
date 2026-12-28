@@ -68,6 +68,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
 
 export const AUDIT_FIELD_NAMES: Record<string, string> = {
   Name: 'Назва',
+  McpToken: 'Посилання для Claude і ChatGPT',
   Price: 'Ціна',
   Description: 'Опис',
   StatusId: 'Статус',

@@ -7,7 +7,7 @@ import {
   CreditCardOutlined, CheckCircleOutlined, ToolOutlined, SafetyCertificateOutlined,
   TruckOutlined, ShopOutlined, FileTextOutlined, ExperimentOutlined, FormatPainterOutlined,
   PrinterOutlined, FontSizeOutlined, PictureOutlined, ApartmentOutlined, BellOutlined,
-  PercentageOutlined, GiftOutlined, MenuOutlined, TrophyOutlined, SlidersOutlined,
+  PercentageOutlined, GiftOutlined, MenuOutlined, TrophyOutlined, SlidersOutlined, RobotOutlined,
 } from '@ant-design/icons'
 import { Navigate, useNavigate, useLocation, Outlet } from 'react-router-dom'
 import { observer } from 'mobx-react-lite'
@@ -16,6 +16,7 @@ import { chatStore } from '../../stores/ChatStore'
 import { notificationsStore } from '../../stores/NotificationsStore'
 import FloatingChat from '../chat/FloatingChat'
 import SecurityDrawer from '../security/SecurityDrawer'
+import AssistantDrawer from '../security/AssistantDrawer'
 import NotificationsPopover from '../notifications/NotificationsPopover'
 
 const { Header, Sider, Content } = Layout
@@ -208,6 +209,7 @@ function pageKeyFor(pathname: string): string | undefined {
 const AdminLayout = observer(() => {
   const [navOpen, setNavOpen] = useState(false)
   const [securityOpen, setSecurityOpen] = useState(false)
+  const [assistantOpen, setAssistantOpen] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
@@ -311,6 +313,8 @@ const AdminLayout = observer(() => {
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <NotificationsPopover />
+            <Button icon={<RobotOutlined />} type="text" size="small" title="Claude і ChatGPT"
+              aria-label="Claude і ChatGPT" onClick={() => setAssistantOpen(true)} style={{ color: '#8c8c8c' }} />
             <Button icon={<SafetyCertificateOutlined />} type="text" size="small" title="Двофакторний вхід"
               aria-label="Двофакторний вхід" onClick={() => setSecurityOpen(true)} style={{ color: '#8c8c8c' }} />
             <Avatar size={32} style={{ background: '#4f46e5', fontSize: 13, fontWeight: 600, cursor: 'default' }}>
@@ -338,6 +342,7 @@ const AdminLayout = observer(() => {
       </Layout>
       <FloatingChat />
       <SecurityDrawer open={securityOpen} onClose={() => setSecurityOpen(false)} />
+      <AssistantDrawer open={assistantOpen} onClose={() => setAssistantOpen(false)} />
     </Layout>
   )
 })

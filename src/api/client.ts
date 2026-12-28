@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5272'
+export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5272'
 
 export const LOGIN_PATH = '/api/v1/admin/auth/login'
 
