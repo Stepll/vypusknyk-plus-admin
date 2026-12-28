@@ -4,7 +4,9 @@ import { Checkbox, Table, Tag, Select } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import { ordersStore } from '../../stores/OrdersStore'
 import { getOrderStatuses } from '../../api/orderStatuses'
-import type { AdminOrder, OrderStatusResponse } from '../../api/types'
+import { ORDER_SOURCES } from '../../api/orders'
+import type { AdminOrder, OrderSource, OrderStatusResponse } from '../../api/types'
+import ConfirmDraftButton from './ConfirmDraftButton'
 import OrdersHeader from './OrdersHeader'
 import PaymentTag from './PaymentTag'
 
@@ -42,6 +44,7 @@ const OrdersPage = observer(() => {
             <strong style={{ marginRight: 8 }}>{r.total} грн</strong>
             <PaymentTag order={r} />
             <span style={{ color: '#8c8c8c', marginLeft: 8 }}>{r.status}</span>
+            {r.source !== 'site' && <Tag style={{ marginLeft: 8 }}>{ORDER_SOURCES[r.source]}</Tag>}
           </div>
         </>
       ),
@@ -56,6 +59,12 @@ const OrdersPage = observer(() => {
       title: 'Оплата',
       key: 'payment',
       render: (_: unknown, r: AdminOrder) => <PaymentTag order={r} />,
+    },
+    {
+      title: 'Джерело',
+      dataIndex: 'source',
+      key: 'source',
+      render: (v: OrderSource) => v === 'site' ? ORDER_SOURCES.site : <Tag color="geekblue">{ORDER_SOURCES[v]}</Tag>,
     },
     {
       title: 'Знижка',
@@ -91,12 +100,14 @@ const OrdersPage = observer(() => {
     {
       title: 'Змінити статус',
       key: 'actions',
-      render: (_: unknown, r: AdminOrder) => (
+      render: (_: unknown, r: AdminOrder) => r.isDraft ? (
+        <ConfirmDraftButton order={r} size="small" onDone={() => ordersStore.fetchOrders()} />
+      ) : (
         <Select
           size="small"
           value={r.status}
           style={{ width: 160 }}
-          options={statuses.map(s => ({ value: s.name, label: s.name }))}
+          options={statuses.filter(s => !s.isDraft).map(s => ({ value: s.name, label: s.name }))}
           onChange={val => ordersStore.updateStatus(r.id, val)}
           onClick={e => e.stopPropagation()}
         />
@@ -116,6 +127,13 @@ const OrdersPage = observer(() => {
         <Checkbox checked={ordersStore.awaitingPayment} onChange={e => ordersStore.setAwaitingPayment(e.target.checked)}>
           Чекає оплати
         </Checkbox>
+        <Select<OrderSource | ''>
+          value={ordersStore.sourceFilter}
+          options={[{ value: '', label: 'Всі джерела' }, ...Object.entries(ORDER_SOURCES).map(([value, label]) => ({ value: value as OrderSource, label }))]}
+          style={{ width: 150 }}
+          onChange={val => ordersStore.setSourceFilter(val)}
+          aria-label="Джерело замовлення"
+        />
         <Select
           value={ordersStore.statusFilter}
           options={filterOptions}

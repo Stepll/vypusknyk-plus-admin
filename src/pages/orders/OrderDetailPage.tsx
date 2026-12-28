@@ -1,12 +1,13 @@
 import { Fragment, useEffect, useState } from 'react'
 import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Button, Card, Col, Row, Select, Tag, Spin, message, Descriptions,
+  Alert, Button, Card, Col, Row, Select, Tag, Spin, message, Descriptions,
 } from 'antd'
 import {
   ArrowLeftOutlined, ShoppingOutlined, DownOutlined, RightOutlined,
 } from '@ant-design/icons'
-import { getOrder, updateOrderStatus } from '../../api/orders'
+import { getOrder, ORDER_SOURCES, updateOrderStatus } from '../../api/orders'
+import ConfirmDraftButton from './ConfirmDraftButton'
 import PaymentCard from './PaymentCard'
 import UkrposhtaCard from './UkrposhtaCard'
 import WaybillCard from './WaybillCard'
@@ -257,18 +258,35 @@ export default function OrderDetailPage() {
                 : <Tag style={{ margin: 0 }}>{order.status}</Tag>
               }
             </div>
-            <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>{createdAt}</p>
+            <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>{createdAt} · {ORDER_SOURCES[order.source]}</p>
           </div>
         </div>
-        <Select
+        {!order.isDraft && <Select
           value={order.status}
-          options={statuses.map(s => ({ value: s.name, label: s.name }))}
+          options={statuses.filter(s => !s.isDraft).map(s => ({ value: s.name, label: s.name }))}
           onChange={handleStatusChange}
           loading={statusUpdating}
           style={{ width: 180 }}
           size="large"
-        />
+        />}
       </div>
+
+      {order.isDraft && (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginBottom: 24 }}
+          title="Це чернетка: замовлення зібрав AI-помічник"
+          description={(
+            <>
+              <p style={{ margin: '0 0 12px' }}>
+                Покупець ще нічого не підтвердив. Записати оплату, створити накладну або почати виробництво можна після підтвердження.
+              </p>
+              <ConfirmDraftButton order={order} onDone={reload} />
+            </>
+          )}
+        />
+      )}
 
       <Row gutter={24} align="top">
         {/* Left — items */}
@@ -414,8 +432,8 @@ export default function OrderDetailPage() {
 
           <PaymentCard order={order} onChanged={reload} />
 
-          {order.delivery.method === 'nova-poshta' && <WaybillCard order={order} onChanged={reload} />}
-          {order.delivery.method === 'ukrposhta' && <UkrposhtaCard key={order.trackingNumber ?? ''} order={order} onChanged={reload} />}
+          {!order.isDraft && order.delivery.method === 'nova-poshta' && <WaybillCard order={order} onChanged={reload} />}
+          {!order.isDraft && order.delivery.method === 'ukrposhta' && <UkrposhtaCard key={order.trackingNumber ?? ''} order={order} onChanged={reload} />}
         </Col>
       </Row>
     </div>

@@ -71,6 +71,8 @@ export const AUDIT_FIELD_NAMES: Record<string, string> = {
   Price: 'Ціна',
   Description: 'Опис',
   StatusId: 'Статус',
+  Source: 'Джерело',
+  IsDraft: 'Чернетка',
   IsActive: 'Активний',
   SortOrder: 'Порядок',
   Slug: 'Slug',

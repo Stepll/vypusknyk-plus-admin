@@ -424,7 +424,7 @@ export default function NotificationsPage() {
       triggerType: 'order_status_changed',
       displayName: 'Замовлення змінило статус (будь-який)',
       config: configMap.get('order_status_changed'),
-      children: orderStatuses.map(s => ({
+      children: orderStatuses.filter(s => !s.isDraft).map(s => ({
         key: `order_status_changed:${s.name}`,
         triggerType: `order_status_changed:${s.name}`,
         displayName: s.name,

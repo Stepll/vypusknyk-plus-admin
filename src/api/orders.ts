@@ -1,10 +1,18 @@
 import { apiFetch } from './client'
-import type { AdminOrder, OrderBoardColumn, OrderPayment, PagedResponse } from './types'
+import type { AdminOrder, OrderBoardColumn, OrderPayment, OrderSource, PagedResponse } from './types'
 
-export const getOrders = (page = 1, pageSize = 20, status?: string, awaitingPayment = false) => {
+export const ORDER_SOURCES: Record<OrderSource, string> = {
+  site: 'Сайт',
+  agent: 'AI-помічник',
+  bot: 'Бот',
+  admin: 'Адмінка',
+}
+
+export const getOrders = (page = 1, pageSize = 20, status?: string, awaitingPayment = false, source?: OrderSource) => {
   const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) })
   if (status) params.set('status', status)
   if (awaitingPayment) params.set('awaitingPayment', 'true')
+  if (source) params.set('source', source)
   return apiFetch<PagedResponse<AdminOrder>>(`/api/v1/admin/orders?${params}`)
 }
 
@@ -13,6 +21,10 @@ export const getOrderBoard = () => apiFetch<OrderBoardColumn[]>('/api/v1/admin/o
 
 export const getOrder = (id: number) =>
   apiFetch<AdminOrder>(`/api/v1/admin/orders/${id}`)
+
+/** Turns a draft into an ordinary order: the buyer gets the letter, admins get the notification */
+export const confirmOrder = (id: number) =>
+  apiFetch<void>(`/api/v1/admin/orders/${id}/confirm`, { method: 'POST' })
 
 export const updateOrderStatus = (id: number, status: string) =>
   apiFetch<void>(`/api/v1/admin/orders/${id}/status`, {

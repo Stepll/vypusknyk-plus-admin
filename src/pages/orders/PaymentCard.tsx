@@ -105,7 +105,7 @@ export default function PaymentCard({ order, onChanged }: Props) {
             <Button onClick={() => setAdding(false)}>Скасувати</Button>
           </div>
         </Form>
-      ) : left > 0 && (
+      ) : left > 0 && !order.isDraft && (
         <Button icon={<PlusOutlined />} style={{ marginTop: 12 }} onClick={() => setAdding(true)}>Додати оплату</Button>
       )}
     </Card>

@@ -31,7 +31,7 @@ export default function OrdersHeader({ view, children }: { view: keyof typeof PA
           ]}
         />
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>{children}</div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>{children}</div>
     </div>
   )
 }

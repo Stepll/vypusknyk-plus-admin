@@ -143,7 +143,7 @@ export default function OrderStatusesPage() {
 
   function openEdit(s: OrderStatusResponse) {
     setEditing(s)
-    setForm({ name: s.name, color: s.color, sortOrder: s.sortOrder, isFinal: s.isFinal, isActive: s.isActive })
+    setForm({ name: s.name, color: s.color, sortOrder: s.sortOrder || 1, isFinal: s.isFinal, isActive: s.isActive })
     setDrawerOpen(true)
   }
 
@@ -205,7 +205,7 @@ export default function OrderStatusesPage() {
       title: 'Крок',
       key: 'step',
       width: 180,
-      render: (_: unknown, s: OrderStatusResponse) => (
+      render: (_: unknown, s: OrderStatusResponse) => s.isDraft ? <span style={{ color: '#8c8c8c' }}>До підтвердження</span> : (
         <StepPreview step={s.sortOrder} color={s.color} />
       ),
     },
@@ -223,6 +223,7 @@ export default function OrderStatusesPage() {
       render: (_: unknown, s: OrderStatusResponse) => (
         <Switch
           checked={s.isActive}
+          disabled={s.isDraft}
           loading={toggling === s.id}
           onChange={v => handleToggle(s, v)}
         />
@@ -235,13 +236,13 @@ export default function OrderStatusesPage() {
       render: (_: unknown, s: OrderStatusResponse) => (
         <Space>
           <Button icon={<EditOutlined />} size="small" onClick={() => openEdit(s)} />
-          <Popconfirm
+          {!s.isDraft && <Popconfirm
             title="Видалити статус?"
             onConfirm={() => handleDelete(s.id)}
             okText="Так" cancelText="Ні"
           >
             <Button icon={<DeleteOutlined />} size="small" danger type="text" />
-          </Popconfirm>
+          </Popconfirm>}
         </Space>
       ),
     },
@@ -328,6 +329,11 @@ export default function OrderStatusesPage() {
           />
         </div>
 
+        {editing?.isDraft ? (
+          <div style={{ fontSize: 13, color: '#8c8c8c' }}>
+            Цей статус мають замовлення від AI-помічників, доки їх не підтвердить людина. Змінити можна лише назву й колір.
+          </div>
+        ) : <>
         {/* Progress step picker */}
         <div style={{ marginBottom: 20 }}>
           <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8, color: '#595959' }}>
@@ -366,6 +372,7 @@ export default function OrderStatusesPage() {
             />
           </div>
         </div>
+        </>}
       </Drawer>
     </div>
   )

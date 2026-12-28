@@ -1,6 +1,6 @@
 import { makeAutoObservable, runInAction } from 'mobx'
 import * as api from '../api/orders'
-import type { AdminOrder } from '../api/types'
+import type { AdminOrder, OrderSource } from '../api/types'
 
 class OrdersStore {
   orders: AdminOrder[] = []
@@ -9,6 +9,7 @@ class OrdersStore {
   pageSize = 20
   statusFilter = ''
   awaitingPayment = false
+  sourceFilter: OrderSource | '' = ''
   loading = false
   error: string | null = null
 
@@ -20,7 +21,7 @@ class OrdersStore {
     this.loading = true
     this.error = null
     try {
-      const data = await api.getOrders(this.page, this.pageSize, this.statusFilter || undefined, this.awaitingPayment)
+      const data = await api.getOrders(this.page, this.pageSize, this.statusFilter || undefined, this.awaitingPayment, this.sourceFilter || undefined)
       runInAction(() => {
         this.orders = data.items
         this.total = data.total
@@ -44,6 +45,12 @@ class OrdersStore {
 
   setAwaitingPayment(on: boolean) {
     this.awaitingPayment = on
+    this.page = 1
+    this.fetchOrders()
+  }
+
+  setSourceFilter(source: OrderSource | '') {
+    this.sourceFilter = source
     this.page = 1
     this.fetchOrders()
   }

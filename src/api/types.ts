@@ -84,11 +84,17 @@ export interface OrderPayment {
   adminName: string
 }
 
+/** Where the order came from. «agent» is an AI assistant */
+export type OrderSource = 'site' | 'agent' | 'bot' | 'admin'
+
 export interface AdminOrder {
   id: number
   orderNumber: string
   createdAt: string
   status: string
+  source: OrderSource
+  /** Made by an assistant and not confirmed by a person yet */
+  isDraft: boolean
   total: number
   freeDelivery: boolean
   isAnonymous: boolean
@@ -212,6 +218,8 @@ export interface OrderStatusResponse {
   sortOrder: number
   isFinal: boolean
   isActive: boolean
+  /** The built-in status of unconfirmed orders, it cannot be chosen by hand */
+  isDraft: boolean
 }
 
 export interface SaveOrderStatusRequest {
