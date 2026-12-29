@@ -663,7 +663,9 @@ src/
 - `SaveProductCategoryRequest` / `SaveProductSubcategoryRequest` — name, order
 - `AdminProduct.categoryId/categoryName/subcategoryId?/subcategoryName?` — замінили старий enum `Category`
 - `SaveProductRequest.categoryId` + `subcategoryId?` (замість string category)
-- Чотири дефолтних категорії засіяні в міграції: Стрічки (1), Медалі (2), Грамоти (3), Аксесуари (4)
+- Категорії: Стрічки (1), Медалі (2), Грамоти (3), Аксесуари (4), Значки, Дзвоники, Прапорці та прапори, Кубки. Назви «Стрічки», «Медалі», «Грамоти», «Значки» не змінювати: від них залежать іменна ціна, малюнки товарів на сайті й набори характеристик
+- Категорії й підкатегорії без товарів на сайті не показуються
+- Підкатегорія «Інші стрічки» має ID 0: порівнювати з `null`, а не перевіряти на «порожньо»
 
 **Sales by Category (дашборд):**
 - `SalesByCategoryResponse` — categories: SalesCategoryEntry[]
