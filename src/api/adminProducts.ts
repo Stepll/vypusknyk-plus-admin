@@ -1,8 +1,6 @@
 import { apiFetch } from './client'
 import type { AdminProductDetail, ProductAttributeSet, SaveProductRequest } from './types'
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5272'
-
 export const getAdminProduct = (id: number) =>
   apiFetch<AdminProductDetail>(`/api/v1/admin/products/${id}`)
 
@@ -21,19 +19,12 @@ export const updateAdminProduct = (id: number, data: SaveProductRequest) =>
     body: JSON.stringify(data),
   })
 
-export const uploadProductImage = async (id: number, file: File): Promise<AdminProductDetail> => {
-  const token = localStorage.getItem('admin_token')
-  const formData = new FormData()
-  formData.append('image', file)
-
-  const res = await fetch(`${API_URL}/api/v1/admin/products/${id}/images`, {
-    method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    body: formData,
-  })
-
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
-  return res.json()
+/** `source` is the name of the file in the Excel table: with it the same photo is not added twice */
+export const uploadProductImage = (id: number, file: File, source?: string) => {
+  const body = new FormData()
+  body.append('image', file)
+  if (source) body.append('source', source)
+  return apiFetch<AdminProductDetail>(`/api/v1/admin/products/${id}/images`, { method: 'POST', body })
 }
 
 export const deleteProductImage = (productId: number, imageId: number) =>

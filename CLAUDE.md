@@ -9,7 +9,7 @@
 - **MobX 6** + **mobx-react-lite** — стейт менеджмент
 - **React Router 7** — маршрутизація (BrowserRouter)
 - **Tailwind CSS 4** — утилітарні стилі (через `@tailwindcss/vite`)
-- **xlsx (SheetJS)** — генерація та парсинг Excel файлів (export/import)
+- **xlsx (SheetJS)** — читання Excel файлів (самі файли складає бекенд)
 - **API base URL**: `http://localhost:5272` (env var `VITE_API_URL`)
 
 ## Структура проекту
@@ -23,7 +23,7 @@ src/
 │   ├── auth.ts                # login → AdminAuthResponse (включає role?: RoleInfo)
 │   ├── orders.ts              # GET /admin/orders, GET /admin/orders/:id, PATCH status
 │   ├── products.ts            # GET /admin/products, CRUD, uploadImage, deleteImage, setPreview
-│   │                          # getAllProducts() — пагінований fetch усіх продуктів для Excel-експорту
+│   ├── productImport.ts       # getProductsExcel(empty), importProducts(sheets, addUnknown, save), addProductImageByLink
 │   ├── productCategories.ts   # CRUD /admin/product-categories + subcategories
 │   ├── users.ts               # GET /admin/users, GET /admin/users/:id, PATCH info/verification,
 │   │                          # sendUserActivationEmail, apiFetch → POST send-email
@@ -129,10 +129,7 @@ src/
     │   └── OrderDetailPage.tsx
     ├── products/
     │   ├── ProductsPage.tsx       # Таблиця продуктів; кнопки: Шаблон / Експорт / Імпорт / Новий продукт
-    │   │                          # Експорт: getAllProducts() → xlsx (всі сторінки); Імпорт: parse xlsx →
-    │   │                          # якщо є ID → updateAdminProduct (решту полів бере зі збереженого товару,
-    │   │                          # інакше PUT їх зітре), інакше → createAdminProduct; категорію резолвить
-    │   │                          # за Категорія ID або за назвою через getProductCategories()
+    │   ├── ProductImportModal.tsx # Перегляд змін з Excel перед збереженням, потім фото по одному
     │   ├── AttributesCard.tsx     # Характеристики: рядки «назва: значення» + кнопки з набору категорії
     │   │                          # (GET /admin/products/attribute-sets, набори задає бекенд)
     │   └── ProductEditPage.tsx
@@ -779,6 +776,8 @@ src/
 - `FloatingChat` — `useLocation()` → `if (pathname === '/chats') return null`; overlay 520px wide; кнопка expand → `navigate('/chats')`; singleton `chatStore` використовується одночасно ChatsPage і FloatingChat
 - `ChatsPage` — `margin: '0 -28px -24px'` для ChatPanel щоб притиснути до країв сторінки
 - `chatStore.connect()` викликається в `AdminLayout` `useEffect` при монтуванні; `chatStore.unreadCount` — computed (sum unread по conversations)
+
+**Товари через Excel** (`ProductsPage`, `ProductImportModal`): браузер лише читає файл у рядки клітинок (`utils/readSheets.ts`), а назви колонок, перевірки й порівняння з сайтом живуть на бекенді (`ProductSheetService`, правила в його CLAUDE.md). Той самий запит без `save` показує зміни, з `save` зберігає рядки без помилок. Фото додаються після збереження по одному: за посиланням або файлом, який людина вибрала у вікні імпорту (назва як у таблиці). Статус «Прихований» у товарі — це `isDeleted`: товару не видно на сайті, повернути можна будь-коли.
 
 **Безкоштовна доставка**: `order.freeDelivery` фіксується при створенні замовлення, у формі накладної вона обирає «Доставку платить: Магазин». Способи оплати вмикаються в «Методи оплати» (накладний платіж зараз вимкнено).
 

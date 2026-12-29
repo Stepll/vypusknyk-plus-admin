@@ -71,6 +71,7 @@ export const AUDIT_FIELD_NAMES: Record<string, string> = {
   McpToken: 'Посилання для Claude і ChatGPT',
   Price: 'Ціна',
   MinOrder: 'Мін. кількість',
+  ImageKey: 'Головне фото',
   Tags: 'Теги',
   Attributes: 'Характеристики',
   Description: 'Опис',

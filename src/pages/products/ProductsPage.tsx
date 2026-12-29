@@ -6,14 +6,12 @@ import {
   DownloadOutlined, UploadOutlined,
 } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
-import * as XLSX from 'xlsx'
 import { productsStore } from '../../stores/ProductsStore'
-import { getAllProducts } from '../../api/products'
-import { createAdminProduct, getAdminProduct, updateAdminProduct } from '../../api/adminProducts'
-import { getProductCategories } from '../../api/productCategories'
-import type { AdminProduct, ProductCategoryResponse, SaveProductRequest } from '../../api/types'
-
-const HEADERS = ['ID', 'Назва', 'Опис', 'Ціна', 'Категорія ID', 'Категорія', 'Підкатегорія ID', 'Підкатегорія', 'Статус']
+import { getProductsExcel, importProducts } from '../../api/productImport'
+import type { ImportResult, ImportSheet } from '../../api/productImport'
+import { readSheets } from '../../utils/readSheets'
+import type { AdminProduct } from '../../api/types'
+import ProductImportModal from './ProductImportModal'
 
 const buildColumns = (navigate: ReturnType<typeof useNavigate>) => [
   { title: 'ID', dataIndex: 'id', key: 'id', width: 60 },
@@ -41,7 +39,7 @@ const buildColumns = (navigate: ReturnType<typeof useNavigate>) => [
     dataIndex: 'isDeleted',
     key: 'isDeleted',
     render: (v: boolean) => v
-      ? <Tag color="red">Видалено</Tag>
+      ? <Tag>Прихований</Tag>
       : <Tag color="green">Активний</Tag>,
   },
   {
@@ -56,7 +54,8 @@ const buildColumns = (navigate: ReturnType<typeof useNavigate>) => [
           onClick={() => navigate(`/products/${r.id}`)}
         />
         <Popconfirm
-          title="Видалити продукт?"
+          title="Прибрати товар із сайту?"
+          description="Його можна повернути: статус «Активний» у формі товару."
           onConfirm={() => productsStore.deleteProduct(r.id)}
           okText="Так"
           cancelText="Ні"
@@ -68,125 +67,47 @@ const buildColumns = (navigate: ReturnType<typeof useNavigate>) => [
   },
 ]
 
-function productToRow(p: AdminProduct) {
-  return {
-    'ID': p.id,
-    'Назва': p.name,
-    'Опис': p.description,
-    'Ціна': p.price,
-    'Категорія ID': p.categoryId,
-    'Категорія': p.categoryName,
-    'Підкатегорія ID': p.subcategoryId ?? '',
-    'Підкатегорія': p.subcategoryName ?? '',
-    'Статус': p.isDeleted ? 'Видалено' : 'Активний',
-  }
+const saveFile = (file: Blob, name: string) => {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(file)
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
 }
 
 const ProductsPage = observer(() => {
   const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [exporting, setExporting] = useState(false)
-  const [importing, setImporting] = useState(false)
+  const [exporting, setExporting] = useState<'all' | 'empty' | null>(null)
+  const [reading, setReading] = useState(false)
+  const [opened, setOpened] = useState<{ fileName: string; sheets: ImportSheet[]; first: ImportResult } | null>(null)
 
   useEffect(() => { productsStore.fetchProducts() }, [])
 
-  const handleExport = async () => {
-    setExporting(true)
+  const handleExport = async (what: 'all' | 'empty') => {
+    setExporting(what)
     try {
-      const all = await getAllProducts()
-      const ws = XLSX.utils.json_to_sheet(all.map(productToRow), { header: HEADERS })
-      ws['!cols'] = [{ wch: 8 }, { wch: 30 }, { wch: 40 }, { wch: 10 }, { wch: 14 }, { wch: 20 }, { wch: 16 }, { wch: 20 }, { wch: 12 }]
-      const wb = XLSX.utils.book_new()
-      XLSX.utils.book_append_sheet(wb, ws, 'Продукти')
-      XLSX.writeFile(wb, 'products.xlsx')
+      const file = await getProductsExcel(what === 'empty')
+      saveFile(file, what === 'empty' ? 'Шаблон товарів.xlsx' : `Товари ${new Date().toLocaleDateString('uk-UA')}.xlsx`)
     } catch {
-      message.error('Помилка при експорті')
+      message.error('Не вдалося створити файл')
     } finally {
-      setExporting(false)
+      setExporting(null)
     }
-  }
-
-  const handleDownloadTemplate = () => {
-    const ws = XLSX.utils.aoa_to_sheet([HEADERS])
-    ws['!cols'] = [{ wch: 8 }, { wch: 30 }, { wch: 40 }, { wch: 10 }, { wch: 14 }, { wch: 20 }, { wch: 16 }, { wch: 20 }, { wch: 12 }]
-    const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, ws, 'Продукти')
-    XLSX.writeFile(wb, 'products_template.xlsx')
   }
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
     e.target.value = ''
-    setImporting(true)
-
+    setReading(true)
     try {
-      const data = await file.arrayBuffer()
-      const wb = XLSX.read(data)
-      const ws = wb.Sheets[wb.SheetNames[0]]
-      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws)
-
-      const cats: ProductCategoryResponse[] = await getProductCategories()
-
-      let created = 0, updated = 0, errors = 0
-
-      for (const row of rows) {
-        try {
-          const id = row['ID'] ? Number(row['ID']) : null
-          const name = String(row['Назва'] ?? '').trim()
-          const description = String(row['Опис'] ?? '').trim()
-          const price = Number(row['Ціна'])
-
-          if (!name || isNaN(price)) { errors++; continue }
-
-          let categoryId = row['Категорія ID'] ? Number(row['Категорія ID']) : 0
-          const categoryName = String(row['Категорія'] ?? '').trim()
-          let subcategoryId: number | null = row['Підкатегорія ID'] ? Number(row['Підкатегорія ID']) : null
-          const subcategoryName = String(row['Підкатегорія'] ?? '').trim()
-
-          if (!categoryId && categoryName) {
-            const cat = cats.find(c => c.name === categoryName)
-            if (cat) { categoryId = cat.id }
-          }
-
-          if (!categoryId) { errors++; continue }
-
-          const parentCat = cats.find(c => c.id === categoryId)
-          if (!subcategoryId && subcategoryName) {
-            subcategoryId = parentCat?.subcategories.find(s => s.name === subcategoryName)?.id ?? null
-          }
-
-          // The table has only a part of the fields. The server saves a product as a whole,
-          // so the others are taken from the saved product: otherwise they would be wiped
-          const old = id ? await getAdminProduct(id) : null
-          const payload: SaveProductRequest = {
-            name, description, price, categoryId, subcategoryId,
-            minOrder: old?.minOrder ?? 1,
-            color: old?.color ?? null,
-            tags: old?.tags ?? [],
-            popular: old?.popular ?? false,
-            isNew: old?.isNew ?? false,
-            isDeleted: old?.isDeleted ?? false,
-          }
-
-          if (id) {
-            await updateAdminProduct(id, payload)
-            updated++
-          } else {
-            await createAdminProduct(payload)
-            created++
-          }
-        } catch {
-          errors++
-        }
-      }
-
-      message.success(`Імпорт завершено: ${created} створено, ${updated} оновлено${errors ? `, ${errors} помилок` : ''}`)
-      productsStore.fetchProducts()
-    } catch {
-      message.error('Помилка при читанні файлу')
+      const sheets = await readSheets(file).catch(() => { throw new Error('Не вдалося прочитати файл. Збережіть його як .xlsx') })
+      setOpened({ fileName: file.name, sheets, first: await importProducts(sheets, false, false) })
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : 'Не вдалося прочитати файл', 6)
     } finally {
-      setImporting(false)
+      setReading(false)
     }
   }
 
@@ -207,29 +128,25 @@ const ProductsPage = observer(() => {
           </div>
         </div>
         <Space>
-          <Tooltip title="Завантажити шаблон Excel">
-            <Button icon={<DownloadOutlined />} onClick={handleDownloadTemplate}>
+          <Tooltip title="Порожня таблиця Excel для нових товарів">
+            <Button icon={<DownloadOutlined />} loading={exporting === 'empty'} onClick={() => handleExport('empty')}>
               Шаблон
             </Button>
           </Tooltip>
-          <Button
-            icon={<DownloadOutlined />}
-            loading={exporting}
-            onClick={handleExport}
-          >
-            Експорт
-          </Button>
-          <Button
-            icon={<UploadOutlined />}
-            loading={importing}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            Імпорт
-          </Button>
+          <Tooltip title="Таблиця Excel з усіма товарами">
+            <Button icon={<DownloadOutlined />} loading={exporting === 'all'} onClick={() => handleExport('all')}>
+              Експорт
+            </Button>
+          </Tooltip>
+          <Tooltip title="Додати або змінити товари з таблиці. Спершу покаже зміни">
+            <Button icon={<UploadOutlined />} loading={reading} onClick={() => fileInputRef.current?.click()}>
+              Імпорт
+            </Button>
+          </Tooltip>
           <input
             ref={fileInputRef}
             type="file"
-            accept=".xlsx,.xls"
+            accept=".xlsx,.xls,.ods"
             style={{ display: 'none' }}
             onChange={handleImport}
           />
@@ -255,6 +172,15 @@ const ProductsPage = observer(() => {
           onChange: p => productsStore.setPage(p),
         }}
       />
+      {opened && (
+        <ProductImportModal
+          {...opened}
+          onClose={saved => {
+            setOpened(null)
+            if (saved) productsStore.fetchProducts()
+          }}
+        />
+      )}
     </div>
   )
 })

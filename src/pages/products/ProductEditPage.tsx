@@ -135,8 +135,8 @@ export default function ProductEditPage() {
       const result = await uploadProductImage(productId, options.file as File)
       setImages(result.images ?? [])
       message.success('Зображення завантажено')
-    } catch {
-      message.error('Помилка завантаження зображення')
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : 'Помилка завантаження зображення')
     } finally {
       setImageUploading(false)
     }
@@ -222,8 +222,8 @@ export default function ProductEditPage() {
         <div style={{ display: 'flex', gap: 8 }}>
           {!isNew && (
             <Popconfirm
-              title="Видалити продукт?"
-              description="Продукт буде позначено як видалений."
+              title="Прибрати товар із сайту?"
+              description="Його можна повернути: статус «Активний»."
               onConfirm={handleDelete}
               okText="Так"
               cancelText="Ні"
@@ -279,7 +279,7 @@ export default function ProductEditPage() {
 
               <Row gutter={16}>
                 <Col span={12}>
-                  <Form.Item label="Колір" name="color">
+                  <Form.Item label="Колір для фільтра" name="color">
                     <Select size="large" options={COLOR_OPTIONS} allowClear placeholder="Без кольору" />
                   </Form.Item>
                 </Col>
@@ -355,7 +355,7 @@ export default function ProductEditPage() {
                   <Select
                     options={[
                       { value: false, label: 'Активний' },
-                      { value: true, label: 'Видалено' },
+                      { value: true, label: 'Прихований' },
                     ]}
                   />
                 </Form.Item>
