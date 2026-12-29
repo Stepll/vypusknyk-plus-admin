@@ -822,7 +822,9 @@ npm run lint     # ESLint
 
 ## Деплой
 
-Окремий проект на Vercel. `VITE_API_URL` встановити в Vercel env vars.
+Окремий проект на Vercel: `https://admin.vypusk.com.ua` (стара адреса `vypusknyk-plus-admin-phi.vercel.app` перенаправляє сюди, `vercel.json`). `VITE_API_URL` у Vercel env vars: `https://api.vypusk.com.ua`.
+
+**Домен** `vypusk.com.ua` куплено в HOSTiQ, там же DNS («Керування DNS без хостингу»). Стара адреса API `75.119.152.4.sslip.io` теж працює: на неї ведуть старі посилання на картинки й раніше підключені AI-помічники. Не вимикати й не прибирати з CSP.
 
 **Заголовки безпеки** (CSP та інші) у `vercel.json`. Нова зовнішня адреса (шрифт, скрипт, картинки) або новий домен API не запрацює, доки її не додати в CSP. Вбудовані скрипти заборонені.
 
