@@ -14,6 +14,7 @@ import UkrposhtaCard from './UkrposhtaCard'
 import WaybillCard from './WaybillCard'
 import { getOrderStatuses } from '../../api/orderStatuses'
 import type { AdminOrder, AdminOrderItem, BadgeCustomization, CertificateCustomization, NamesData, RibbonCustomization, OrderStatusResponse } from '../../api/types'
+import { PRODUCT_COLORS } from '../../constants/productColors'
 
 const EMAIL_LABELS: Record<string, string> = {
   confirmation: 'Замовлення прийнято',
@@ -35,17 +36,13 @@ const PRINT_LABELS: Record<string, string> = {
 const MATERIAL_LABELS: Record<string, string> = {
   satin: 'Атлас', velvet: 'Оксамит', rep: 'Реп',
 }
-const COLOR_LABELS: Record<string, string> = {
-  coral: 'Корал', 'blue-yellow': 'Синьо-жовтий', white: 'Білий',
-  gold: 'Золотий', red: 'Червоний', green: 'Зелений', purple: 'Фіолетовий', black: 'Чорний',
-}
 
 function RibbonDetails({ rc }: { rc: RibbonCustomization }) {
   const rows = [
     rc.designName   && ['Дизайн',           rc.designName],
     rc.mainText     && ['Основний текст',    rc.mainText],
     rc.school       && ['Школа',             rc.school],
-    rc.color        && ['Колір',             COLOR_LABELS[rc.color] ?? rc.color],
+    rc.color        && ['Колір',             PRODUCT_COLORS[rc.color] ?? rc.color],
     rc.material     && ['Матеріал',          MATERIAL_LABELS[rc.material] ?? rc.material],
     rc.printType    && ['Тип друку',         PRINT_LABELS[rc.printType] ?? rc.printType],
     rc.textColor    && ['Колір тексту',      rc.textColor],

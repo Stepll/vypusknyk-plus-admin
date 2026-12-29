@@ -14,19 +14,11 @@ import {
 } from '../../api/adminProducts'
 import { getProductCategories } from '../../api/productCategories'
 import { productsStore } from '../../stores/ProductsStore'
+import { PRODUCT_COLORS } from '../../constants/productColors'
 import AttributesCard from './AttributesCard'
 import type { ProductAttribute, ProductAttributeSet, ProductCategoryResponse, ProductImageItem, SaveProductRequest } from '../../api/types'
 
-const COLOR_OPTIONS = [
-  { value: 'coral', label: 'Корал' },
-  { value: 'blue-yellow', label: 'Синьо-жовтий' },
-  { value: 'white', label: 'Білий' },
-  { value: 'gold', label: 'Золотий' },
-  { value: 'red', label: 'Червоний' },
-  { value: 'green', label: 'Зелений' },
-  { value: 'purple', label: 'Фіолетовий' },
-  { value: 'black', label: 'Чорний' },
-]
+const COLOR_OPTIONS = Object.entries(PRODUCT_COLORS).map(([value, label]) => ({ value, label }))
 
 export default function ProductEditPage() {
   const { id } = useParams<{ id: string }>()
