@@ -7,7 +7,7 @@ import {
   CreditCardOutlined, CheckCircleOutlined, ToolOutlined, SafetyCertificateOutlined,
   TruckOutlined, ShopOutlined, FileTextOutlined, ExperimentOutlined, FormatPainterOutlined,
   PrinterOutlined, FontSizeOutlined, PictureOutlined, ApartmentOutlined, BellOutlined,
-  PercentageOutlined, GiftOutlined, MenuOutlined, TrophyOutlined, SlidersOutlined, RobotOutlined,
+  PercentageOutlined, GiftOutlined, MenuOutlined, TrophyOutlined, SlidersOutlined, RobotOutlined, LineChartOutlined,
 } from '@ant-design/icons'
 import { Navigate, useNavigate, useLocation, Outlet } from 'react-router-dom'
 import { observer } from 'mobx-react-lite'
@@ -66,7 +66,7 @@ const ROUTE_KEYS = [
   '/settings/roles',
   '/settings/suppliers',
   '/designs', '/admins', '/warehouse', '/deliveries', '/chats', '/history',
-  '/orders', '/products', '/users',
+  '/orders', '/products', '/users', '/metrics',
 ]
 
 type MenuItem = {
@@ -79,6 +79,7 @@ type MenuItem = {
 
 const ALL_MENU_ITEMS: MenuItem[] = [
   { key: '/', icon: <DashboardOutlined />, label: 'Дашборд', pageKey: 'dashboard' },
+  { key: '/metrics', icon: <LineChartOutlined />, label: 'Метрики', pageKey: 'dashboard' },
   { key: '/orders', icon: <ShoppingCartOutlined />, label: 'Замовлення', pageKey: 'orders' },
   { key: '/products', icon: <AppstoreOutlined />, label: 'Продукти', pageKey: 'products' },
   { key: '/users', icon: <TeamOutlined />, label: 'Користувачі', pageKey: 'users' },

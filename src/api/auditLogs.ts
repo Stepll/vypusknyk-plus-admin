@@ -73,6 +73,7 @@ export const AUDIT_FIELD_NAMES: Record<string, string> = {
   Description: 'Опис',
   StatusId: 'Статус',
   Source: 'Джерело',
+  Channel: 'Звідки прийшов',
   IsDraft: 'Чернетка',
   IsActive: 'Активний',
   SortOrder: 'Порядок',

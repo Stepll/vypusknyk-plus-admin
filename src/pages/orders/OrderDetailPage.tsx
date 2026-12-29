@@ -7,6 +7,7 @@ import {
   ArrowLeftOutlined, ShoppingOutlined, DownOutlined, RightOutlined,
 } from '@ant-design/icons'
 import { getOrder, ORDER_SOURCES, updateOrderStatus } from '../../api/orders'
+import { VISIT_CHANNELS } from '../../api/metrics'
 import ConfirmDraftButton from './ConfirmDraftButton'
 import PaymentCard from './PaymentCard'
 import UkrposhtaCard from './UkrposhtaCard'
@@ -258,7 +259,7 @@ export default function OrderDetailPage() {
                 : <Tag style={{ margin: 0 }}>{order.status}</Tag>
               }
             </div>
-            <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>{createdAt} · {ORDER_SOURCES[order.source]}</p>
+            <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>{createdAt} · {ORDER_SOURCES[order.source]}{order.channel && order.channel !== 'direct' && ` · прийшли з: ${VISIT_CHANNELS[order.channel] ?? order.channel}`}</p>
           </div>
         </div>
         {!order.isDraft && <Select

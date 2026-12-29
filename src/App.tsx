@@ -61,6 +61,7 @@ import ConstructorsContentPage from './pages/settings/content/ConstructorsConten
 import EventsContentPage from './pages/settings/content/EventsContentPage'
 import ContactsContentPage from './pages/settings/content/ContactsContentPage'
 import ChatsPage from './pages/chats/ChatsPage'
+import MetricsPage from './pages/metrics/MetricsPage'
 
 export default function App() {
   return (
@@ -70,6 +71,7 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<AdminLayout />}>
             <Route index element={<DashboardPage />} />
+            <Route path="metrics" element={<MetricsPage />} />
             <Route path="orders" element={<OrdersPage />} />
             <Route path="orders/board" element={<OrderBoardPage />} />
             <Route path="orders/:id" element={<OrderDetailPage />} />

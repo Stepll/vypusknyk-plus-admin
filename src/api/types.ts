@@ -93,6 +93,8 @@ export interface AdminOrder {
   createdAt: string
   status: string
   source: OrderSource
+  /** What brought the buyer to the site, see VISIT_CHANNELS */
+  channel?: string
   /** Made by an assistant and not confirmed by a person yet */
   isDraft: boolean
   total: number
