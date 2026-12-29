@@ -10,11 +10,12 @@ import {
 } from '@ant-design/icons'
 import {
   getAdminProduct, createAdminProduct, updateAdminProduct,
-  uploadProductImage, deleteProductImage, setPreviewImage,
+  uploadProductImage, deleteProductImage, setPreviewImage, getAttributeSets,
 } from '../../api/adminProducts'
 import { getProductCategories } from '../../api/productCategories'
 import { productsStore } from '../../stores/ProductsStore'
-import type { ProductCategoryResponse, ProductImageItem, SaveProductRequest } from '../../api/types'
+import AttributesCard from './AttributesCard'
+import type { ProductAttribute, ProductAttributeSet, ProductCategoryResponse, ProductImageItem, SaveProductRequest } from '../../api/types'
 
 const COLOR_OPTIONS = [
   { value: 'coral', label: 'Корал' },
@@ -39,12 +40,15 @@ export default function ProductEditPage() {
   const [imageUploading, setImageUploading] = useState(false)
   const [tagInput, setTagInput] = useState('')
   const [tags, setTags] = useState<string[]>([])
+  const [attributes, setAttributes] = useState<ProductAttribute[]>([])
+  const [attributeSets, setAttributeSets] = useState<ProductAttributeSet[]>([])
   const [savedId, setSavedId] = useState<number | null>(null)
   const [categories, setCategories] = useState<ProductCategoryResponse[]>([])
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
 
   useEffect(() => {
     getProductCategories().then(setCategories).catch(() => {})
+    getAttributeSets().then(setAttributeSets).catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -66,6 +70,7 @@ export default function ProductEditPage() {
         })
         setSelectedCategoryId(p.categoryId)
         setTags(p.tags)
+        setAttributes(p.attributes)
         setImages(p.images ?? [])
         setSavedId(p.id)
       })
@@ -93,6 +98,7 @@ export default function ProductEditPage() {
       subcategoryId: values.subcategoryId ?? null,
       color: values.color ?? null,
       tags,
+      attributes: attributes.filter(a => a.value.trim()),
       popular: values.popular ?? false,
       isNew: values.isNew ?? false,
       isDeleted: values.isDeleted ?? false,
@@ -106,12 +112,13 @@ export default function ProductEditPage() {
         productsStore.fetchProducts()
         navigate(`/products/${created.id}`, { replace: true })
       } else {
-        await updateAdminProduct(Number(id), request)
+        const saved = await updateAdminProduct(Number(id), request)
+        setAttributes(saved.attributes)
         message.success('Збережено')
         productsStore.fetchProducts()
       }
-    } catch {
-      message.error('Помилка збереження')
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : 'Помилка збереження')
     } finally {
       setSaving(false)
     }
@@ -319,6 +326,12 @@ export default function ProductEditPage() {
                 />
               </Form.Item>
             </Card>
+
+            <AttributesCard
+              templates={attributeSets.find(s => s.categoryId === selectedCategoryId)?.attributes ?? []}
+              value={attributes}
+              onChange={setAttributes}
+            />
 
             {/* Settings */}
             <Card

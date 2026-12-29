@@ -1,10 +1,13 @@
 import { apiFetch } from './client'
-import type { AdminProductDetail, SaveProductRequest } from './types'
+import type { AdminProductDetail, ProductAttributeSet, SaveProductRequest } from './types'
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5272'
 
 export const getAdminProduct = (id: number) =>
   apiFetch<AdminProductDetail>(`/api/v1/admin/products/${id}`)
+
+export const getAttributeSets = () =>
+  apiFetch<ProductAttributeSet[]>('/api/v1/admin/products/attribute-sets')
 
 export const createAdminProduct = (data: SaveProductRequest) =>
   apiFetch<AdminProductDetail>('/api/v1/admin/products', {

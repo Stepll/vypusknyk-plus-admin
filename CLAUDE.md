@@ -130,8 +130,11 @@ src/
     ├── products/
     │   ├── ProductsPage.tsx       # Таблиця продуктів; кнопки: Шаблон / Експорт / Імпорт / Новий продукт
     │   │                          # Експорт: getAllProducts() → xlsx (всі сторінки); Імпорт: parse xlsx →
-    │   │                          # якщо є ID → updateProduct, інакше → createProduct; категорію резолвить
+    │   │                          # якщо є ID → updateAdminProduct (решту полів бере зі збереженого товару,
+    │   │                          # інакше PUT їх зітре), інакше → createAdminProduct; категорію резолвить
     │   │                          # за Категорія ID або за назвою через getProductCategories()
+    │   ├── AttributesCard.tsx     # Характеристики: рядки «назва: значення» + кнопки з набору категорії
+    │   │                          # (GET /admin/products/attribute-sets, набори задає бекенд)
     │   └── ProductEditPage.tsx
     ├── users/
     │   ├── UsersPage.tsx          # Таблиця з колонкою "Тип" (тег Гість/Зареєстрований)

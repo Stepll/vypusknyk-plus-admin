@@ -251,6 +251,23 @@ export interface ProductImageItem {
   isPreview: boolean
 }
 
+export interface ProductAttribute {
+  name: string
+  value: string
+}
+
+/** A characteristic offered for a category */
+export interface AttributeTemplate {
+  name: string
+  options: string[]
+  hint?: string
+}
+
+export interface ProductAttributeSet {
+  categoryId: number
+  attributes: AttributeTemplate[]
+}
+
 export interface AdminProductDetail {
   id: number
   name: string
@@ -263,6 +280,7 @@ export interface AdminProductDetail {
   subcategoryName: string | null
   color: string | null
   tags: string[]
+  attributes: ProductAttribute[]
   popular: boolean
   isNew: boolean
   imageUrl: string | null
@@ -281,6 +299,8 @@ export interface SaveProductRequest {
   subcategoryId: number | null
   color: string | null
   tags: string[]
+  /** Without it the saved characteristics stay as they are */
+  attributes?: ProductAttribute[]
   popular: boolean
   isNew: boolean
   isDeleted: boolean

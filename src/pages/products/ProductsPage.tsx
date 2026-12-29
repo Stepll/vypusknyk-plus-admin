@@ -8,9 +8,10 @@ import {
 import { useNavigate } from 'react-router-dom'
 import * as XLSX from 'xlsx'
 import { productsStore } from '../../stores/ProductsStore'
-import { getAllProducts, createProduct, updateProduct } from '../../api/products'
+import { getAllProducts } from '../../api/products'
+import { createAdminProduct, getAdminProduct, updateAdminProduct } from '../../api/adminProducts'
 import { getProductCategories } from '../../api/productCategories'
-import type { AdminProduct, ProductCategoryResponse } from '../../api/types'
+import type { AdminProduct, ProductCategoryResponse, SaveProductRequest } from '../../api/types'
 
 const HEADERS = ['ID', 'Назва', 'Опис', 'Ціна', 'Категорія ID', 'Категорія', 'Підкатегорія ID', 'Підкатегорія', 'Статус']
 
@@ -139,36 +140,40 @@ const ProductsPage = observer(() => {
           if (!name || isNaN(price)) { errors++; continue }
 
           let categoryId = row['Категорія ID'] ? Number(row['Категорія ID']) : 0
-          let categoryName = String(row['Категорія'] ?? '').trim()
+          const categoryName = String(row['Категорія'] ?? '').trim()
           let subcategoryId: number | null = row['Підкатегорія ID'] ? Number(row['Підкатегорія ID']) : null
-          let subcategoryName: string | null = String(row['Підкатегорія'] ?? '').trim() || null
+          const subcategoryName = String(row['Підкатегорія'] ?? '').trim()
 
           if (!categoryId && categoryName) {
             const cat = cats.find(c => c.name === categoryName)
             if (cat) { categoryId = cat.id }
-          } else if (categoryId && !categoryName) {
-            categoryName = cats.find(c => c.id === categoryId)?.name ?? ''
           }
 
           if (!categoryId) { errors++; continue }
 
           const parentCat = cats.find(c => c.id === categoryId)
-          if (parentCat) {
-            if (!subcategoryId && subcategoryName) {
-              const sub = parentCat.subcategories.find(s => s.name === subcategoryName)
-              if (sub) subcategoryId = sub.id
-            } else if (subcategoryId && !subcategoryName) {
-              subcategoryName = parentCat.subcategories.find(s => s.id === subcategoryId)?.name ?? null
-            }
+          if (!subcategoryId && subcategoryName) {
+            subcategoryId = parentCat?.subcategories.find(s => s.name === subcategoryName)?.id ?? null
           }
 
-          const payload = { name, description, price, categoryId, categoryName, subcategoryId: subcategoryId ?? null, subcategoryName: subcategoryName ?? null }
+          // The table has only a part of the fields. The server saves a product as a whole,
+          // so the others are taken from the saved product: otherwise they would be wiped
+          const old = id ? await getAdminProduct(id) : null
+          const payload: SaveProductRequest = {
+            name, description, price, categoryId, subcategoryId,
+            minOrder: old?.minOrder ?? 1,
+            color: old?.color ?? null,
+            tags: old?.tags ?? [],
+            popular: old?.popular ?? false,
+            isNew: old?.isNew ?? false,
+            isDeleted: old?.isDeleted ?? false,
+          }
 
           if (id) {
-            await updateProduct(id, payload)
+            await updateAdminProduct(id, payload)
             updated++
           } else {
-            await createProduct(payload)
+            await createAdminProduct(payload)
             created++
           }
         } catch {
