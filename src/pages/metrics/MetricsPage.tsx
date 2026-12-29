@@ -25,6 +25,10 @@ const TOOLS: Record<string, string> = {
   names_for_print: 'Імена для друку',
   change_order_status: 'Зміна статусу',
   stock: 'Залишки на складі',
+  products: 'Список товарів',
+  product_fields: 'Категорії й характеристики товарів',
+  preview_products: 'Перевірка товарів',
+  save_products: 'Збереження товарів',
 }
 
 /** Orders come from February to the end of May; from June on the next season is the one to look at */
