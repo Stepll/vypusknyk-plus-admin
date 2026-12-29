@@ -1,6 +1,12 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "vypusknyk-plus-admin-phi.vercel.app" }],
+      "destination": "https://admin.vypusk.com.ua/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "vypusknyk-plus-admin-phi.vercel.app" }],
       "destination": "https://admin.vypusk.com.ua/:path*",
