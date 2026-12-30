@@ -129,6 +129,7 @@ src/
     │   └── OrderDetailPage.tsx
     ├── products/
     │   ├── ProductsPage.tsx       # Таблиця продуктів; кнопки: Шаблон / Експорт / Імпорт / Новий продукт
+    │   ├── BulkStatusBar.tsx      # Панель над таблицею, коли вибрано товари: зробити активними / приховати / вибрати всі
     │   ├── ProductImportModal.tsx # Перегляд змін з Excel перед збереженням, потім фото по одному
     │   ├── AttributesCard.tsx     # Характеристики: рядки «назва: значення» + кнопки з набору категорії
     │   │                          # (GET /admin/products/attribute-sets, набори задає бекенд)
@@ -358,7 +359,8 @@ src/
 | GET    | /api/v1/admin/orders/{id}                             | Деталі замовлення                        |
 | PATCH  | /api/v1/admin/orders/{id}/status                      | Оновити статус                           |
 | POST   | /api/v1/admin/orders/{id}/confirm                     | Підтвердити чернетку → 204               |
-| GET    | /api/v1/admin/products                                | Всі продукти (з IsDeleted)               |
+| GET    | /api/v1/admin/products                                | Всі продукти (з IsDeleted, фільтр hidden)|
+| PATCH  | /api/v1/admin/products/status                         | Статус багатьох товарів (ids, isDeleted) |
 | GET    | /api/v1/admin/products/{id}                           | Деталі + images[]                        |
 | POST   | /api/v1/admin/products                                | Створити продукт                         |
 | PUT    | /api/v1/admin/products/{id}                           | Оновити продукт                          |
@@ -512,7 +514,7 @@ src/
 **Трековані сутності (25):** Order, Product, User, Admin, Role, Delivery, Supplier, ProductCategory, ProductSubcategory, StockProduct, DeliveryMethod, PaymentMethod, OrderStatus, NotificationTriggerConfig, RibbonColor, RibbonMaterial, RibbonPrintColor, RibbonFont, RibbonPrintType, RibbonEmblem, ConstructorIncompatibility, ConstructorForcedText, Promotion, PromoCode, UserTask
 **Дії:** Create (snapshot scalar полів), Update (old→new змінених полів), Delete (soft-delete через IsDeleted flag)
 **adminId=null** → "Система" (seeder/background); **adminId=0** → Super Admin
-**Виключені поля:** PasswordHash, IsDeleted, CreatedAt, UpdatedAt
+**Виключені поля:** PasswordHash, IsDeleted (повернення прихованого запису пишеться як «Статус: Прихований → Активний»), CreatedAt, UpdatedAt
 **Constructor rule children**: ConstructorIncompatibilityTarget та ConstructorForcedTextValue мерджаться в parent-запис (SlugsB / Values: old→new) через `MergeChildChanges<T>` в AuditInterceptor
 **NotificationTriggerConfig**: рядковий PK (TriggerType), entityId зберігається як 0 в audit logs
 
@@ -778,6 +780,8 @@ src/
 - `chatStore.connect()` викликається в `AdminLayout` `useEffect` при монтуванні; `chatStore.unreadCount` — computed (sum unread по conversations)
 
 **Товари через Excel** (`ProductsPage`, `ProductImportModal`): браузер лише читає файл у рядки клітинок (`utils/readSheets.ts`), а назви колонок, перевірки й порівняння з сайтом живуть на бекенді (`ProductSheetService`, правила в його CLAUDE.md). Той самий запит без `save` показує зміни, з `save` зберігає рядки без помилок. Фото додаються після збереження по одному: за посиланням або файлом, який людина вибрала у вікні імпорту (назва як у таблиці). Статус «Прихований» у товарі — це `isDeleted`: товару не видно на сайті, повернути можна будь-коли.
+
+**Масова зміна статусу товарів** (`BulkStatusBar`): вибір зберігається між сторінками, скидається зі зміною фільтра за статусом і після дії. «Вибрати всі» бере всі товари за фільтром. Клас `bulk-bar` у `phone.css` тримає панель на екрані під час прокрутки.
 
 **Безкоштовна доставка**: `order.freeDelivery` фіксується при створенні замовлення, у формі накладної вона обирає «Доставку платить: Магазин». Способи оплати вмикаються в «Методи оплати» (накладний платіж зараз вимкнено).
 

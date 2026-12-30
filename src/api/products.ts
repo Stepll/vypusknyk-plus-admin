@@ -1,8 +1,10 @@
 import { apiFetch } from './client'
 import type { AdminProduct, PagedResponse } from './types'
 
-export const getProducts = (page = 1, pageSize = 20) => {
+/** `hidden` leaves only the hidden products or only the active ones */
+export const getProducts = (page = 1, pageSize = 20, hidden: boolean | null = null) => {
   const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) })
+  if (hidden !== null) params.set('hidden', String(hidden))
   return apiFetch<PagedResponse<AdminProduct>>(`/api/v1/admin/products?${params}`)
 }
 
@@ -11,3 +13,10 @@ export const getProduct = (id: number) =>
 
 export const deleteProduct = (id: number) =>
   apiFetch<void>(`/api/v1/admin/products/${id}`, { method: 'DELETE' })
+
+/** Answers how many products changed: those with this status already are not counted */
+export const setProductsStatus = (ids: number[], isDeleted: boolean) =>
+  apiFetch<{ changed: number }>('/api/v1/admin/products/status', {
+    method: 'PATCH',
+    body: JSON.stringify({ ids, isDeleted }),
+  })

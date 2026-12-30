@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { observer } from 'mobx-react-lite'
-import { Table, Button, Popconfirm, Image, Tag, Space, message, Tooltip } from 'antd'
+import { Table, Button, Popconfirm, Image, Tag, Segmented, Space, message, Tooltip } from 'antd'
 import {
   DeleteOutlined, AppstoreOutlined, EditOutlined, PlusOutlined,
   DownloadOutlined, UploadOutlined,
@@ -11,6 +11,7 @@ import { getProductsExcel, importProducts } from '../../api/productImport'
 import type { ImportResult, ImportSheet } from '../../api/productImport'
 import { readSheets } from '../../utils/readSheets'
 import type { AdminProduct } from '../../api/types'
+import BulkStatusBar from './BulkStatusBar'
 import ProductImportModal from './ProductImportModal'
 
 const buildColumns = (navigate: ReturnType<typeof useNavigate>) => [
@@ -67,6 +68,12 @@ const buildColumns = (navigate: ReturnType<typeof useNavigate>) => [
   },
 ]
 
+const STATUS_FILTER = [
+  { value: 'all', label: 'Усі' },
+  { value: 'active', label: 'Активні' },
+  { value: 'hidden', label: 'Приховані' },
+]
+
 const saveFile = (file: Blob, name: string) => {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(file)
@@ -80,6 +87,7 @@ const ProductsPage = observer(() => {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [exporting, setExporting] = useState<'all' | 'empty' | null>(null)
   const [reading, setReading] = useState(false)
+  const [selected, setSelected] = useState<number[]>([])
   const [opened, setOpened] = useState<{ fileName: string; sheets: ImportSheet[]; first: ImportResult } | null>(null)
 
   useEffect(() => { productsStore.fetchProducts() }, [])
@@ -160,8 +168,25 @@ const ProductsPage = observer(() => {
           </Button>
         </Space>
       </div>
+      <Segmented
+        value={productsStore.hidden === null ? 'all' : productsStore.hidden ? 'hidden' : 'active'}
+        options={STATUS_FILTER}
+        onChange={v => {
+          setSelected([])
+          productsStore.setHiddenFilter(v === 'all' ? null : v === 'hidden')
+        }}
+        aria-label="Статус товарів"
+        style={{ marginBottom: 16 }}
+      />
+      {selected.length > 0 && <BulkStatusBar ids={selected} total={productsStore.total} onChange={setSelected} />}
       <Table
         rowKey="id"
+        rowSelection={{
+          selectedRowKeys: selected,
+          preserveSelectedRowKeys: true,
+          onChange: keys => setSelected(keys as number[]),
+          getCheckboxProps: r => ({ 'aria-label': `Вибрати товар ${r.name}` }) as object,
+        }}
         dataSource={productsStore.products}
         columns={buildColumns(navigate)}
         loading={productsStore.loading}
@@ -169,7 +194,9 @@ const ProductsPage = observer(() => {
           current: productsStore.page,
           pageSize: productsStore.pageSize,
           total: productsStore.total,
-          onChange: p => productsStore.setPage(p),
+          showSizeChanger: true,
+          pageSizeOptions: [20, 50, 100],
+          onChange: (page, pageSize) => productsStore.setPage(page, pageSize),
         }}
       />
       {opened && (

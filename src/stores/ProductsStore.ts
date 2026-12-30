@@ -7,6 +7,8 @@ class ProductsStore {
   total = 0
   page = 1
   pageSize = 20
+  /** null shows all products, otherwise only the hidden or only the active ones */
+  hidden: boolean | null = null
   loading = false
   error: string | null = null
 
@@ -18,7 +20,10 @@ class ProductsStore {
     this.loading = true
     this.error = null
     try {
-      const data = await api.getProducts(this.page, this.pageSize)
+      const data = await api.getProducts(this.page, this.pageSize, this.hidden)
+      // The last page may be gone after its products got another status
+      const lastPage = Math.max(1, Math.ceil(data.total / this.pageSize))
+      if (this.page > lastPage) return this.setPage(lastPage)
       runInAction(() => {
         this.products = data.items
         this.total = data.total
@@ -35,9 +40,26 @@ class ProductsStore {
     await this.fetchProducts()
   }
 
-  setPage(page: number) {
-    this.page = page
-    this.fetchProducts()
+  async setHidden(ids: number[], hidden: boolean) {
+    const { changed } = await api.setProductsStatus(ids, hidden)
+    await this.fetchProducts()
+    return changed
+  }
+
+  /** Every product that matches the filter, not only this page */
+  async allIds() {
+    return (await api.getProducts(1, this.total, this.hidden)).items.map(p => p.id)
+  }
+
+  setPage(page: number, pageSize = this.pageSize): Promise<void> {
+    this.page = pageSize === this.pageSize ? page : 1
+    this.pageSize = pageSize
+    return this.fetchProducts()
+  }
+
+  setHiddenFilter(hidden: boolean | null) {
+    this.hidden = hidden
+    return this.setPage(1)
   }
 }
 
