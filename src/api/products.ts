@@ -1,10 +1,11 @@
 import { apiFetch } from './client'
 import type { AdminProduct, PagedResponse } from './types'
 
-/** `hidden` leaves only the hidden products or only the active ones */
-export const getProducts = (page = 1, pageSize = 20, hidden: boolean | null = null) => {
+/** `hidden` leaves only the hidden products or only the active ones, `search` looks in ID, SKU and name */
+export const getProducts = (page = 1, pageSize = 20, hidden: boolean | null = null, search = '') => {
   const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) })
   if (hidden !== null) params.set('hidden', String(hidden))
+  if (search) params.set('search', search)
   return apiFetch<PagedResponse<AdminProduct>>(`/api/v1/admin/products?${params}`)
 }
 

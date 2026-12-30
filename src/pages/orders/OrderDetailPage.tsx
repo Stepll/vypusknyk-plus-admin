@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
-import { useParams, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useParams, useLocation, useNavigate } from 'react-router-dom'
 import {
   Alert, Button, Card, Col, Row, Select, Tag, Spin, message, Descriptions,
 } from 'antd'
@@ -151,7 +151,8 @@ function OrderItemRow({ item }: { item: AdminOrderItem }) {
           <div style={{ width: 24 }} />
         )}
         <div style={{ flex: 1, fontSize: 14 }}>
-          {item.name}
+          {item.productId ? <Link to={`/products/${item.productId}`}>{item.name}</Link> : item.name}
+          {item.sku && <span style={{ color: '#8c8c8c', fontSize: 12, marginLeft: 8 }}>арт. {item.sku}</span>}
           {(item.ribbonCustomization || item.badgeCustomization || item.certificateCustomization) && (
             <Tag color="green" style={{ marginLeft: 8, fontSize: 11 }}>Конструктор</Tag>
           )}

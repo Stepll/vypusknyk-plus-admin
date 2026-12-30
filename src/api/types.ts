@@ -64,9 +64,25 @@ export interface CertificateCustomization {
   names: string[]
 }
 
+/** Weight and size by the products. null while some product of the order has none */
+export interface Parcel {
+  /** Kilograms */
+  weight?: number | null
+  /** Centimetres */
+  length?: number | null
+  width?: number | null
+  height?: number | null
+  /** Names of the items without a weight or a size */
+  noWeight: string[]
+  noSize: string[]
+}
+
 export interface AdminOrderItem {
   id: number
   name: string
+  /** null for what a buyer made in the constructor */
+  productId?: number | null
+  sku?: string | null
   quantity: number
   price: number
   namesData: NamesData | null
@@ -108,6 +124,8 @@ export interface AdminOrder {
   recipient: { fullName: string; phone: string }
   delivery: { method: string; methodName: string; city: string | null; warehouse: string | null; postalCode: string | null; cityRef: string | null; warehouseRef: string | null }
   waybill: Waybill | null
+  /** Only in the details of an order */
+  parcel?: Parcel | null
   /** Typed in by hand for Ukrposhta */
   trackingNumber?: string | null
   /** What must be paid before production; 0 for cash on delivery */
@@ -232,6 +250,28 @@ export interface SaveOrderStatusRequest {
   isActive: boolean
 }
 
+/** «out_of_stock» keeps the page of the product, but it can't be ordered */
+export type ProductAvailability = 'in_stock' | 'made_to_order' | 'out_of_stock'
+
+/** One piece of a product, packed */
+export interface ProductPackage {
+  weightGrams?: number | null
+  lengthCm?: number | null
+  widthCm?: number | null
+  heightCm?: number | null
+}
+
+/** A separate product that a buyer can switch to on the page of another one */
+export interface ProductVariant {
+  id: number
+  name: string
+  imageUrl?: string | null
+  availability: ProductAvailability
+  isDeleted: boolean
+  /** Only the characteristics that differ inside the group */
+  values: Record<string, string>
+}
+
 export interface AdminProduct {
   id: number
   name: string
@@ -242,6 +282,9 @@ export interface AdminProduct {
   subcategoryId: number | null
   subcategoryName: string | null
   imageUrl: string | null
+  sku: string | null
+  availability: ProductAvailability
+  variantGroup: string | null
   isDeleted: boolean
 }
 
@@ -300,6 +343,12 @@ export interface AdminProductDetail {
   imageUrl: string | null
   previewWide: boolean
   previewCrop: PreviewCrop | null
+  sku: string | null
+  availability: ProductAvailability
+  variantGroup: string | null
+  /** All products of the group with this one, empty without a group */
+  variants: ProductVariant[]
+  package: ProductPackage
   isDeleted: boolean
   createdAt: string
   updatedAt: string
@@ -320,6 +369,9 @@ export interface SaveProductRequest {
   popular: boolean
   isNew: boolean
   isDeleted: boolean
+  sku: string
+  availability: ProductAvailability
+  package: ProductPackage
 }
 
 export interface AdminUser {

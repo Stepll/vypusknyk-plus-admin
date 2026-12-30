@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button, Popconfirm, message } from 'antd'
-import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
+import { EyeInvisibleOutlined, EyeOutlined, LinkOutlined } from '@ant-design/icons'
+import { setProductVariants } from '../../api/adminProducts'
 import { productsStore } from '../../stores/ProductsStore'
 
 interface Props {
@@ -10,16 +11,16 @@ interface Props {
   onChange: (ids: number[]) => void
 }
 
-/** Shows or hides all the products chosen in the table */
+/** What can be done at once with the products chosen in the table */
 export default function BulkStatusBar({ ids, total, onChange }: Props) {
-  const [busy, setBusy] = useState<'all' | 'show' | 'hide' | null>(null)
+  const [busy, setBusy] = useState<'all' | 'show' | 'hide' | 'variants' | null>(null)
 
   const run = async (what: typeof busy, action: () => Promise<void>) => {
     setBusy(what)
     try {
       await action()
     } catch (error) {
-      message.error(error instanceof Error ? error.message : 'Не вдалося змінити статус', 6)
+      message.error(error instanceof Error ? error.message : 'Не вдалося зберегти', 6)
     } finally {
       setBusy(null)
     }
@@ -30,6 +31,13 @@ export default function BulkStatusBar({ ids, total, onChange }: Props) {
     onChange([])
     if (changed) message.success(`${hidden ? 'Приховано' : 'Зроблено активними'}: ${changed}`)
     else message.info(hidden ? 'Ці товари вже приховані' : 'Ці товари вже активні')
+  })
+
+  const link = () => run('variants', async () => {
+    await setProductVariants(ids[0], ids.slice(1))
+    await productsStore.fetchProducts()
+    onChange([])
+    message.success('Товари стали варіантами одного виробу')
   })
 
   return (
@@ -53,6 +61,17 @@ export default function BulkStatusBar({ ids, total, onChange }: Props) {
       >
         <Button icon={<EyeInvisibleOutlined />} loading={busy === 'hide'} disabled={busy !== null}>Приховати</Button>
       </Popconfirm>
+      {ids.length > 1 && ids.length <= 200 && (
+        <Popconfirm
+          title={`Об'єднати вибрані товари (${ids.length}) у варіанти?`}
+          description="На сайті покупець перемикатиме напис і колір на одній сторінці. Група складеться лише з вибраних товарів."
+          onConfirm={link}
+          okText="Так"
+          cancelText="Ні"
+        >
+          <Button icon={<LinkOutlined />} loading={busy === 'variants'} disabled={busy !== null}>Об'єднати у варіанти</Button>
+        </Popconfirm>
+      )}
       {ids.length < total && (
         <Button
           type="link"

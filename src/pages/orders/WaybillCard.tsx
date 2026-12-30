@@ -118,6 +118,8 @@ function WaybillForm({ order, onCreated }: { order: AdminOrder; onCreated: () =>
   const [lastName = '', firstName = '', ...rest] = order.recipient.fullName.trim().split(/\s+/)
   const total = Math.ceil(order.total)
   const unpaid = Math.max(order.total - order.paidAmount, 0)
+  const parcel = order.parcel
+  const missing = [...new Set([...(parcel?.noWeight ?? []), ...(parcel?.noSize ?? [])])]
   const awaitingPayment = order.paidAmount < order.requiredPrepayment
 
   async function submit(values: FormValues) {
@@ -149,7 +151,7 @@ function WaybillForm({ order, onCreated }: { order: AdminOrder; onCreated: () =>
       onFinish={submit}
       initialValues={{
         lastName, firstName, middleName: rest.join(' '), phone: order.recipient.phone,
-        weight: 2, length: 30, width: 20, height: 12,
+        weight: parcel?.weight ?? 2, length: parcel?.length ?? 30, width: parcel?.width ?? 20, height: parcel?.height ?? 12,
         senderPays: order.freeDelivery,
         // A full prepayment is never collected at the branch
         afterpayment: order.requiredPrepayment < order.total ? unpaid : 0,
@@ -179,6 +181,15 @@ function WaybillForm({ order, onCreated }: { order: AdminOrder; onCreated: () =>
         <NovaPoshtaPointSelect id="waybill" value={point} onChange={setPoint} />
       </Form.Item>
 
+      {parcel && (
+        <Alert
+          type="info"
+          style={{ marginBottom: 16 }}
+          title={missing.length === 0
+            ? 'Вагу й розміри пораховано за товарами. Звірте їх із готовою посилкою.'
+            : `${parcel.weight || parcel.length ? 'Пораховано не все' : 'Вага й розміри приблизні'}: у товарах їх не вказано (${missing.slice(0, 3).join('; ')}${missing.length > 3 ? ` та ще ${missing.length - 3}` : ''}).`}
+        />
+      )}
       <Form.Item name="weight" label="Вага, кг" rules={required}><InputNumber min={0.1} max={30} step={0.1} style={{ width: '100%' }} /></Form.Item>
       <div style={{ display: 'flex', gap: 8 }}>
         <Form.Item name="length" label="Довжина, см" rules={required}><InputNumber min={1} max={120} precision={0} /></Form.Item>

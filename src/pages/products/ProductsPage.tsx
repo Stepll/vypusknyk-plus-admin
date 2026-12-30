@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { observer } from 'mobx-react-lite'
-import { Table, Button, Popconfirm, Image, Tag, Segmented, Space, message, Tooltip } from 'antd'
+import { Table, Button, Input, Popconfirm, Image, Tag, Segmented, Space, message, Tooltip } from 'antd'
 import {
   DeleteOutlined, AppstoreOutlined, EditOutlined, PlusOutlined,
   DownloadOutlined, UploadOutlined,
@@ -11,6 +11,7 @@ import { getProductsExcel, importProducts } from '../../api/productImport'
 import type { ImportResult, ImportSheet } from '../../api/productImport'
 import { readSheets } from '../../utils/readSheets'
 import type { AdminProduct } from '../../api/types'
+import { PRODUCT_AVAILABILITY } from '../../constants/productAvailability'
 import BulkStatusBar from './BulkStatusBar'
 import ProductImportModal from './ProductImportModal'
 
@@ -27,6 +28,7 @@ const buildColumns = (navigate: ReturnType<typeof useNavigate>) => [
         : <span style={{ color: '#bfbfbf' }}>—</span>,
   },
   { title: 'Назва', dataIndex: 'name', key: 'name' },
+  { title: 'Артикул', dataIndex: 'sku', key: 'sku', render: (v: string | null) => v ?? <span style={{ color: '#bfbfbf' }}>—</span> },
   {
     title: 'Категорія',
     key: 'category',
@@ -39,9 +41,12 @@ const buildColumns = (navigate: ReturnType<typeof useNavigate>) => [
     title: 'Статус',
     dataIndex: 'isDeleted',
     key: 'isDeleted',
-    render: (v: boolean) => v
-      ? <Tag>Прихований</Tag>
-      : <Tag color="green">Активний</Tag>,
+    render: (v: boolean, r: AdminProduct) => (
+      <Space size={4} wrap>
+        {v ? <Tag>Прихований</Tag> : <Tag color="green">Активний</Tag>}
+        {r.availability === 'out_of_stock' && <Tag color="orange">{PRODUCT_AVAILABILITY.out_of_stock}</Tag>}
+      </Space>
+    ),
   },
   {
     title: 'Дії',
@@ -168,16 +173,25 @@ const ProductsPage = observer(() => {
           </Button>
         </Space>
       </div>
-      <Segmented
-        value={productsStore.hidden === null ? 'all' : productsStore.hidden ? 'hidden' : 'active'}
-        options={STATUS_FILTER}
-        onChange={v => {
-          setSelected([])
-          productsStore.setHiddenFilter(v === 'all' ? null : v === 'hidden')
-        }}
-        aria-label="Статус товарів"
-        style={{ marginBottom: 16 }}
-      />
+      <Space wrap style={{ marginBottom: 16 }}>
+        <Segmented
+          value={productsStore.hidden === null ? 'all' : productsStore.hidden ? 'hidden' : 'active'}
+          options={STATUS_FILTER}
+          onChange={v => {
+            setSelected([])
+            productsStore.setHiddenFilter(v === 'all' ? null : v === 'hidden')
+          }}
+          aria-label="Статус товарів"
+        />
+        <Input.Search
+          defaultValue={productsStore.search}
+          placeholder="Назва, артикул або ID"
+          allowClear
+          onSearch={v => productsStore.setSearch(v)}
+          aria-label="Пошук товарів"
+          style={{ width: 280, maxWidth: '100%' }}
+        />
+      </Space>
       {selected.length > 0 && <BulkStatusBar ids={selected} total={productsStore.total} onChange={setSelected} />}
       <Table
         rowKey="id"

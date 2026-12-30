@@ -13,14 +13,20 @@ import {
   uploadProductImage, deleteProductImage, setPreviewImage, getAttributeSets,
 } from '../../api/adminProducts'
 import { getProductCategories } from '../../api/productCategories'
+import { setProductsStatus } from '../../api/products'
 import { productsStore } from '../../stores/ProductsStore'
 import { PRODUCT_COLORS } from '../../constants/productColors'
+import { PRODUCT_AVAILABILITY } from '../../constants/productAvailability'
 import AttributesCard from './AttributesCard'
 import PreviewCard from './PreviewCard'
 import PreviewEditor from './PreviewEditor'
-import type { AdminProductDetail, PreviewCrop, ProductAttribute, ProductAttributeSet, ProductCategoryResponse, ProductImageItem, SaveProductRequest } from '../../api/types'
+import VariantsCard from './VariantsCard'
+import type { AdminProductDetail, PreviewCrop, ProductAttribute, ProductAttributeSet, ProductCategoryResponse, ProductImageItem, ProductVariant, SaveProductRequest } from '../../api/types'
 
 const COLOR_OPTIONS = Object.entries(PRODUCT_COLORS).map(([value, label]) => ({ value, label }))
+const AVAILABILITY_OPTIONS = Object.entries(PRODUCT_AVAILABILITY).map(([value, label]) => ({ value, label }))
+
+const cardTitle = (text: string) => <span style={{ fontSize: 14, fontWeight: 600 }}>{text}</span>
 
 export default function ProductEditPage() {
   const { id } = useParams<{ id: string }>()
@@ -39,6 +45,7 @@ export default function ProductEditPage() {
   const [tags, setTags] = useState<string[]>([])
   const [attributes, setAttributes] = useState<ProductAttribute[]>([])
   const [attributeSets, setAttributeSets] = useState<ProductAttributeSet[]>([])
+  const [variants, setVariants] = useState<ProductVariant[]>([])
   const [savedId, setSavedId] = useState<number | null>(null)
   const [categories, setCategories] = useState<ProductCategoryResponse[]>([])
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
@@ -69,7 +76,17 @@ export default function ProductEditPage() {
           popular: p.popular,
           isNew: p.isNew,
           isDeleted: p.isDeleted,
+          sku: p.sku ?? undefined,
+          availability: p.availability,
+          // Each one by name: an absent field would keep the number of the previous product
+          package: {
+            weightGrams: p.package.weightGrams ?? null,
+            lengthCm: p.package.lengthCm ?? null,
+            widthCm: p.package.widthCm ?? null,
+            heightCm: p.package.heightCm ?? null,
+          },
         })
+        setVariants(p.variants)
         setSelectedCategoryId(p.categoryId)
         setTags(p.tags)
         setAttributes(p.attributes)
@@ -104,6 +121,9 @@ export default function ProductEditPage() {
       popular: values.popular ?? false,
       isNew: values.isNew ?? false,
       isDeleted: values.isDeleted ?? false,
+      sku: values.sku ?? '',
+      availability: values.availability,
+      package: values.package ?? {},
     }
 
     setSaving(true)
@@ -116,6 +136,7 @@ export default function ProductEditPage() {
       } else {
         const saved = await updateAdminProduct(Number(id), request)
         setAttributes(saved.attributes)
+        setVariants(saved.variants) // their names come from the characteristics
         message.success('Збережено')
         productsStore.fetchProducts()
       }
@@ -172,22 +193,9 @@ export default function ProductEditPage() {
   }
 
   const handleDelete = async () => {
-    const values = form.getFieldsValue()
     try {
-      await updateAdminProduct(Number(id), {
-        name: values.name,
-        description: values.description ?? '',
-        price: values.price,
-        minOrder: values.minOrder,
-        categoryId: values.categoryId,
-        subcategoryId: values.subcategoryId ?? null,
-        color: values.color ?? null,
-        tags,
-        popular: values.popular ?? false,
-        isNew: values.isNew ?? false,
-        isDeleted: true,
-      })
-      message.success('Продукт видалено')
+      await setProductsStatus([Number(id)], true)
+      message.success('Товар прибрано із сайту')
       productsStore.fetchProducts()
       navigate('/products')
     } catch {
@@ -245,12 +253,12 @@ export default function ProductEditPage() {
         </div>
       </div>
 
-      <Form form={form} layout="vertical" initialValues={{ minOrder: 1, popular: false, isNew: false, isDeleted: false }}>
+      <Form form={form} layout="vertical" initialValues={{ minOrder: 1, popular: false, isNew: false, isDeleted: false, availability: 'made_to_order' }}>
         <Row gutter={24} align="top">
 
           {/* Left column — main form + settings */}
           <Col xs={24} lg={16}>
-            <Card style={{ borderRadius: 12, marginBottom: 16 }}>
+            <Card style={{ borderRadius: 12, marginBottom: 16 }} title={cardTitle('Основне')}>
               <Form.Item label="Назва" name="name" rules={[{ required: true, message: 'Введіть назву' }]}>
                 <Input size="large" placeholder="Стрічка «Золотий випускник»" />
               </Form.Item>
@@ -286,16 +294,13 @@ export default function ProductEditPage() {
                   </Form.Item>
                 </Col>
                 <Col span={12}>
-                  <Form.Item label="Ціна (грн)" name="price" rules={[{ required: true, message: 'Введіть ціну' }]}>
-                    <InputNumber size="large" min={0} style={{ width: '100%' }} placeholder="65" />
-                  </Form.Item>
-                </Col>
-              </Row>
-
-              <Row gutter={16}>
-                <Col span={12}>
-                  <Form.Item label="Мін. замовлення (шт)" name="minOrder" rules={[{ required: true }]}>
-                    <InputNumber size="large" min={1} style={{ width: '100%' }} />
+                  <Form.Item
+                    label="Артикул"
+                    name="sku"
+                    tooltip="Ваш код товару: за ним його легко знайти, він видно в замовленні й на сайті. У кожного товару свій"
+                    rules={[{ max: 40, message: 'До 40 символів' }]}
+                  >
+                    <Input size="large" placeholder="СТ-016" />
                   </Form.Item>
                 </Col>
               </Row>
@@ -329,11 +334,71 @@ export default function ProductEditPage() {
               </Form.Item>
             </Card>
 
+            <Card style={{ borderRadius: 12, marginBottom: 16 }} title={cardTitle('Ціна й наявність')}>
+              <Row gutter={16}>
+                <Col xs={24} sm={8}>
+                  <Form.Item label="Ціна (грн)" name="price" rules={[{ required: true, message: 'Введіть ціну' }]}>
+                    <InputNumber size="large" min={0} style={{ width: '100%' }} placeholder="65" />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={8}>
+                  <Form.Item label="Мін. замовлення (шт)" name="minOrder" rules={[{ required: true }]}>
+                    <InputNumber size="large" min={1} style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={8}>
+                  <Form.Item
+                    label="Наявність"
+                    name="availability"
+                    tooltip="«Немає в наявності»: сторінка товару лишається на сайті, але замовити його не можна"
+                    rules={[{ required: true }]}
+                  >
+                    <Select size="large" options={AVAILABILITY_OPTIONS} />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Card>
+
             <AttributesCard
               templates={attributeSets.find(s => s.categoryId === selectedCategoryId)?.attributes ?? []}
               value={attributes}
               onChange={setAttributes}
             />
+
+            <VariantsCard
+              key={id}
+              productId={savedId}
+              variants={variants}
+              onSaved={product => setVariants(product.variants)}
+            />
+
+            <Card style={{ borderRadius: 12, marginBottom: 16 }} title={cardTitle('Доставка')}>
+              <p style={{ color: '#8c8c8c', fontSize: 13, margin: '0 0 12px' }}>
+                Одна штука з пакуванням. З цих чисел підставляються вага й розміри в накладній Нової Пошти.
+              </p>
+              <Row gutter={16}>
+                <Col xs={12} sm={6}>
+                  <Form.Item label="Вага, г" name={['package', 'weightGrams']}>
+                    <InputNumber min={1} max={30000} precision={0} style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col xs={12} sm={6}>
+                  <Form.Item label="Довжина, см" name={['package', 'lengthCm']}>
+                    <InputNumber min={0.1} max={120} precision={1} decimalSeparator="," style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col xs={12} sm={6}>
+                  <Form.Item label="Ширина, см" name={['package', 'widthCm']}>
+                    <InputNumber min={0.1} max={120} precision={1} decimalSeparator="," style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col xs={12} sm={6}>
+                  <Form.Item label="Висота, см" name={['package', 'heightCm']}>
+                    <InputNumber min={0.1} max={120} precision={1} decimalSeparator="," style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Card>
 
             {/* Settings */}
             <Card

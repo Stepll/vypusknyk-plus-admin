@@ -35,3 +35,7 @@ export const setPreviewImage = (productId: number, imageId: number) =>
 
 export const setProductPreview = (productId: number, data: ProductPreviewRequest) =>
   apiFetch<AdminProductDetail>(`/api/v1/admin/products/${productId}/preview`, { method: 'PUT', body: JSON.stringify(data) })
+
+/** `productIds` are all the other products of the group. An empty list takes only this product out of it */
+export const setProductVariants = (productId: number, productIds: number[]) =>
+  apiFetch<AdminProductDetail>(`/api/v1/admin/products/${productId}/variants`, { method: 'PUT', body: JSON.stringify({ productIds }) })
