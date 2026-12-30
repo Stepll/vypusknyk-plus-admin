@@ -4,6 +4,7 @@ import { CrownOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { createAdmin, deleteAdmin, getAdmins } from '../../api/admins'
 import { getRoles } from '../../api/roles'
+import { authStore } from '../../stores/AuthStore'
 import type { AdminAdminItem, RoleResponse } from '../../api/types'
 
 export default function AdminsPage() {
@@ -40,8 +41,8 @@ export default function AdminsPage() {
       setDrawerOpen(false)
       form.resetFields()
       load()
-    } catch {
-      message.error('Помилка при створенні адміна')
+    } catch (e) {
+      message.error((e as Error).message)
     } finally {
       setSaving(false)
     }
@@ -51,10 +52,9 @@ export default function AdminsPage() {
     try {
       await deleteAdmin(id)
       message.success('Адміна видалено')
-      setItems(prev => prev.filter(a => a.id !== id))
-      setTotal(t => t - 1)
-    } catch {
-      message.error('Помилка при видаленні')
+      load()
+    } catch (e) {
+      message.error((e as Error).message)
     }
   }
 
@@ -71,7 +71,12 @@ export default function AdminsPage() {
       ),
     },
     { title: 'Email', dataIndex: 'email', key: 'email' },
-    { title: "Ім'я", dataIndex: 'fullName', key: 'fullName' },
+    {
+      title: "Ім'я",
+      dataIndex: 'fullName',
+      key: 'fullName',
+      render: (v: string, row: AdminAdminItem) => <>{v} {row.isDeleted && <Tag>Видалений</Tag>}</>,
+    },
     {
       title: 'Роль',
       key: 'role',
@@ -79,6 +84,21 @@ export default function AdminsPage() {
         row.role
           ? <Tag color={row.role.color}>{row.role.name}</Tag>
           : <span style={{ color: '#bfbfbf' }}>—</span>,
+    },
+    ...(authStore.isSuperAdmin ? [{
+      title: 'Двофакторний вхід',
+      key: 'twoFactor',
+      render: (_: unknown, row: AdminAdminItem) => row.isDeleted
+        ? <span style={{ color: '#bfbfbf' }}>—</span>
+        : <Tag color={row.twoFactorEnabled ? 'green' : 'orange'}>{row.twoFactorEnabled ? 'Увімкнено' : 'Вимкнено'}</Tag>,
+    }] : []),
+    {
+      title: 'Останній вхід',
+      dataIndex: 'lastLoginAt',
+      key: 'lastLoginAt',
+      render: (v: string | null) => v
+        ? <span style={{ whiteSpace: 'nowrap' }}>{new Date(v).toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'short' })}</span>
+        : <span style={{ color: '#bfbfbf' }}>Ще не входив</span>,
     },
     {
       title: 'Доданий',
@@ -90,7 +110,7 @@ export default function AdminsPage() {
       title: '',
       key: 'actions',
       width: 60,
-      render: (_: unknown, row: AdminAdminItem) => (
+      render: (_: unknown, row: AdminAdminItem) => !row.isDeleted && (
         <Popconfirm
           title="Видалити адміна?"
           okText="Так"

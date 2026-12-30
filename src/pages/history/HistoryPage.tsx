@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Table, Select, DatePicker, Tag, Tooltip, Space, Typography, Collapse, Checkbox, Divider } from 'antd'
+import { Table, Select, DatePicker, Tag, Tooltip, Checkbox, Divider } from 'antd'
 import { HistoryOutlined } from '@ant-design/icons'
-import { Link } from 'react-router-dom'
 import dayjs from 'dayjs'
 import {
   getAuditLogs,
@@ -9,116 +8,13 @@ import {
   type AuditLogFilters,
   AUDIT_ENTITY_TYPES,
   AUDIT_ACTIONS,
-  AUDIT_FIELD_NAMES,
 } from '../../api/auditLogs'
+import { ChangesCell, EntityCell } from '../../components/audit/AuditCells'
+import { ACTION_COLORS } from '../../constants/auditLog'
 import { getAdmins } from '../../api/admins'
 import type { AdminAdminItem } from '../../api/types'
 
 const { RangePicker } = DatePicker
-const { Text } = Typography
-
-const ACTION_COLORS: Record<string, string> = {
-  Create: 'green',
-  Update: 'blue',
-  Delete: 'red',
-  Login: 'cyan',
-  LoginFailed: 'orange',
-}
-
-const ENTITY_ROUTE: Record<string, (id: number) => string> = {
-  Order: (id) => `/orders/${id}`,
-  Product: (id) => `/products/${id}`,
-  User: (id) => `/users/${id}`,
-  // Super Admin from the server settings has ID 0 and no page
-  Admin: (id) => id ? `/admins/${id}` : '',
-  Delivery: (id) => `/deliveries/${id}`,
-  Role: (id) => `/settings/roles?openId=${id}`,
-  Supplier: (id) => `/settings/suppliers?openId=${id}`,
-  ProductCategory: (id) => `/settings/categories?openId=${id}`,
-  ProductSubcategory: (id) => `/settings/categories?openSubcatId=${id}`,
-  OrderStatus: (id) => `/settings/order-statuses?openId=${id}`,
-  DeliveryMethod: (id) => `/settings/delivery/${id}`,
-  StockProduct: (id) => `/warehouse?openId=${id}`,
-  RibbonColor: (id) => `/settings/constructor/colors?openId=${id}`,
-  RibbonMaterial: (id) => `/settings/constructor/materials?openId=${id}`,
-  RibbonPrintColor: (id) => `/settings/constructor/print-colors?openId=${id}`,
-  RibbonFont: (id) => `/settings/constructor/fonts?openId=${id}`,
-  RibbonPrintType: (id) => `/settings/constructor/print-types?openId=${id}`,
-  RibbonEmblem: (id) => `/settings/constructor/emblems?openId=${id}`,
-  ConstructorIncompatibility: (id) => `/settings/constructor/rules?openId=${id}`,
-  ConstructorForcedText: (id) => `/settings/constructor/rules?openForcedId=${id}`,
-  Promotion: (id) => `/settings/promotions/${id}`,
-  PromoCode: (id) => `/settings/promo-codes/${id}`,
-  UserTask: (id) => `/settings/tasks/${id}`,
-}
-
-interface FieldChange {
-  field: string
-  old: string | null
-  new: string | null
-}
-
-function parseChanges(changesJson: string | null): FieldChange[] | Record<string, string> | null {
-  if (!changesJson) return null
-  try {
-    return JSON.parse(changesJson)
-  } catch {
-    return null
-  }
-}
-
-function ChangesCell({ log }: { log: AuditLogResponse }) {
-  const parsed = parseChanges(log.changesJson)
-  if (!parsed) return <Text type="secondary">—</Text>
-
-  if (log.action === 'Create') {
-    const snapshot = parsed as Record<string, string>
-    return (
-      <Collapse
-        ghost
-        size="small"
-        items={[{
-          key: '1',
-          label: <Text type="secondary" style={{ fontSize: 12 }}>Переглянути поля ({Object.keys(snapshot).length})</Text>,
-          children: (
-            <div style={{ fontSize: 12 }}>
-              {Object.entries(snapshot).map(([k, v]) => (
-                <div key={k}>
-                  <Text type="secondary">{AUDIT_FIELD_NAMES[k] ?? k}:</Text>{' '}
-                  <Text>{String(v)}</Text>
-                </div>
-              ))}
-            </div>
-          ),
-        }]}
-      />
-    )
-  }
-
-  if (!Array.isArray(parsed)) {
-    return (
-      <div style={{ fontSize: 12 }}>
-        {Object.entries(parsed).map(([k, v]) => (
-          <div key={k}><Text type="secondary">{AUDIT_FIELD_NAMES[k] ?? k}:</Text> {v}</div>
-        ))}
-      </div>
-    )
-  }
-
-  const changes = parsed
-  return (
-    <div style={{ fontSize: 12 }}>
-      {changes.map((c, i) => (
-        <div key={i} style={{ marginBottom: 2 }}>
-          <Text strong style={{ fontSize: 12 }}>{AUDIT_FIELD_NAMES[c.field] ?? c.field}: </Text>
-          <Text delete type="secondary" style={{ fontSize: 12 }}>{c.old ?? '—'}</Text>
-          {' → '}
-          <Text style={{ fontSize: 12 }}>{c.new ?? '—'}</Text>
-        </div>
-      ))}
-    </div>
-  )
-}
 
 export default function HistoryPage() {
   const [logs, setLogs] = useState<AuditLogResponse[]>([])
@@ -189,20 +85,7 @@ export default function HistoryPage() {
       title: 'Сутність',
       key: 'entity',
       width: 180,
-      render: (_: unknown, row: AuditLogResponse) => {
-        const label = AUDIT_ENTITY_TYPES[row.entityType] ?? row.entityType
-        const route = ENTITY_ROUTE[row.entityType]?.(row.entityId)
-        return (
-          <Space size={4}>
-            <Text style={{ fontSize: 13 }}>{label}</Text>
-            {route ? (
-              <Link to={route} style={{ fontSize: 12 }}>#{row.entityId}</Link>
-            ) : (
-              <Text type="secondary" style={{ fontSize: 12 }}>#{row.entityId}</Text>
-            )}
-          </Space>
-        )
-      },
+      render: (_: unknown, row: AuditLogResponse) => <EntityCell log={row} />,
     },
     {
       title: 'Зміни',

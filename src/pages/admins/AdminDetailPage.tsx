@@ -1,19 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { Button, Card, Col, Descriptions, Drawer, Form, Input, Popconfirm, Row, Select, Spin, Table, Tag, message } from 'antd'
-import { ArrowLeftOutlined, CrownOutlined, EditOutlined, LockOutlined } from '@ant-design/icons'
-import { getAdmin, changeAdminPassword, changeAdminRole } from '../../api/admins'
-import { resetTwoFactor } from '../../api/twoFactor'
+import { Button, Card, Col, Descriptions, Drawer, Form, Input, Popconfirm, Row, Select, Spin, Tag, message } from 'antd'
+import { ArrowLeftOutlined, CrownOutlined, DeleteOutlined, EditOutlined, LockOutlined } from '@ant-design/icons'
+import { getAdmin, changeAdminInfo, changeAdminPassword, changeAdminRole, deleteAdmin } from '../../api/admins'
 import { getRoles } from '../../api/roles'
 import type { AdminAdminDetail, RoleResponse } from '../../api/types'
 import { authStore } from '../../stores/AuthStore'
 import { observer } from 'mobx-react-lite'
-
-const actionsColumns = [
-  { title: 'Дія', dataIndex: 'action', key: 'action' },
-  { title: 'Деталі', dataIndex: 'details', key: 'details' },
-  { title: 'Час', dataIndex: 'createdAt', key: 'createdAt' },
-]
+import AdminLogsCard from './AdminLogsCard'
+import AdminSecurityCard from './AdminSecurityCard'
 
 const AdminDetailPage = observer(() => {
   const { id } = useParams<{ id: string }>()
@@ -26,13 +21,19 @@ const AdminDetailPage = observer(() => {
   const [changingRole, setChangingRole] = useState(false)
   const [editingRole, setEditingRole] = useState(false)
   const [roleSelectOpen, setRoleSelectOpen] = useState(false)
+  const [infoOpen, setInfoOpen] = useState(false)
+  const [savingInfo, setSavingInfo] = useState(false)
   const [form] = Form.useForm()
+  const [infoForm] = Form.useForm()
 
   const adminId = Number(id)
   const isSuperAdmin = authStore.isSuperAdmin
   const isOwnPage = authStore.admin?.id === adminId
-  const canChangePassword = isSuperAdmin || isOwnPage
-  const canChangeRole = isSuperAdmin
+  const isActive = !admin?.isDeleted
+  const canChangeOwnData = isActive && (isSuperAdmin || isOwnPage)
+  const canChangeRole = isActive && isSuperAdmin
+  const canSeeLogs = isOwnPage || authStore.canOpen('history')
+  const canDelete = isActive && !isOwnPage && authStore.canOpen('admins')
 
   useEffect(() => {
     getAdmin(adminId)
@@ -66,10 +67,26 @@ const AdminDetailPage = observer(() => {
     }
   }
 
-  const handleTwoFactorReset = async () => {
+  const handleInfoSave = async (values: { fullName: string; email?: string }) => {
+    setSavingInfo(true)
     try {
-      await resetTwoFactor(adminId)
-      message.success('Двофакторний вхід скинуто')
+      const updated = await changeAdminInfo(adminId, values)
+      setAdmin(updated)
+      if (isOwnPage) authStore.updateInfo({ fullName: updated.fullName, email: updated.email })
+      message.success('Дані збережено')
+      setInfoOpen(false)
+    } catch (e) {
+      message.error((e as Error).message)
+    } finally {
+      setSavingInfo(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    try {
+      await deleteAdmin(adminId)
+      message.success('Адміна видалено')
+      navigate('/admins')
     } catch (e) {
       message.error((e as Error).message)
     }
@@ -122,10 +139,23 @@ const AdminDetailPage = observer(() => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <h2 style={{ fontSize: 20, fontWeight: 600, color: '#1a1a2e', margin: 0 }}>{admin.fullName}</h2>
               {admin.role && <Tag color={admin.role.color}>{admin.role.name}</Tag>}
+              {admin.isDeleted && <Tag>Видалений</Tag>}
             </div>
             <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>{admin.email}</p>
           </div>
         </div>
+        {canDelete && (
+          <Popconfirm
+            title="Видалити адміна?"
+            description="Доступ до адмінки зникне одразу, його дії лишаться в історії."
+            okText="Видалити"
+            cancelText="Скасувати"
+            okButtonProps={{ danger: true }}
+            onConfirm={handleDelete}
+          >
+            <Button danger icon={<DeleteOutlined />}>Видалити</Button>
+          </Popconfirm>
+        )}
       </div>
 
       <Row gutter={24} align="top">
@@ -133,8 +163,12 @@ const AdminDetailPage = observer(() => {
           <Card
             style={{ borderRadius: 12, marginBottom: 16 }}
             title={<span style={{ fontSize: 14, fontWeight: 600 }}>Інформація</span>}
+            extra={canChangeOwnData && (
+              <Button size="small" icon={<EditOutlined />} onClick={() => setInfoOpen(true)}>Редагувати</Button>
+            )}
           >
             <Descriptions column={1} size="small" styles={{ label: { color: '#8c8c8c' } }}>
+              <Descriptions.Item label="Ім'я">{admin.fullName}</Descriptions.Item>
               <Descriptions.Item label="Email">{admin.email}</Descriptions.Item>
               <Descriptions.Item label="Роль">
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -143,7 +177,7 @@ const AdminDetailPage = observer(() => {
                       variant="borderless"
                       size="small"
                       open={roleSelectOpen}
-                      onDropdownVisibleChange={open => {
+                      onOpenChange={open => {
                         setRoleSelectOpen(open)
                         if (!open) setEditingRole(false)
                       }}
@@ -176,51 +210,65 @@ const AdminDetailPage = observer(() => {
                   )}
                 </span>
               </Descriptions.Item>
-              <Descriptions.Item label="Зареєстрований">{fmt(admin.createdAt)}</Descriptions.Item>
-              <Descriptions.Item label="Останній логін">{fmt(admin.lastLoginAt)}</Descriptions.Item>
+              <Descriptions.Item label="Доданий">{fmt(admin.createdAt)}</Descriptions.Item>
+              <Descriptions.Item label="Останній вхід">{fmt(admin.lastLoginAt)}</Descriptions.Item>
               <Descriptions.Item label="Пароль">
                 <Button
                   size="small"
                   icon={<LockOutlined />}
-                  disabled={!canChangePassword}
+                  disabled={!canChangeOwnData}
                   onClick={() => setPasswordDrawerOpen(true)}
                 >
                   Змінити пароль
                 </Button>
               </Descriptions.Item>
-              {isSuperAdmin && !isOwnPage && (
-                <Descriptions.Item label="Двофакторний вхід">
-                  <Popconfirm
-                    title="Скинути двофакторний вхід?"
-                    description="Для випадку, коли адмін втратив телефон і резервні коди. Далі для входу вистачить пароля."
-                    okText="Скинути"
-                    cancelText="Скасувати"
-                    onConfirm={handleTwoFactorReset}
-                  >
-                    <Button size="small">Скинути</Button>
-                  </Popconfirm>
-                </Descriptions.Item>
-              )}
             </Descriptions>
           </Card>
+          {(isSuperAdmin || isOwnPage) && <AdminSecurityCard adminId={adminId} isOwn={isOwnPage} />}
         </Col>
 
         <Col xs={24} lg={16}>
-          <Card
-            style={{ borderRadius: 12 }}
-            title={<span style={{ fontSize: 14, fontWeight: 600 }}>Останні дії</span>}
-          >
-            <Table
-              rowKey="id"
-              dataSource={[]}
-              columns={actionsColumns}
-              pagination={false}
-              size="small"
-              locale={{ emptyText: 'Немає даних' }}
-            />
-          </Card>
+          {canSeeLogs
+            ? <AdminLogsCard key={adminId} adminId={adminId} />
+            : <Card style={{ borderRadius: 12 }}>Дії адміна видно тим, хто має право «Історія змін».</Card>}
         </Col>
       </Row>
+
+      <Drawer
+        title="Дані адміна"
+        open={infoOpen}
+        onClose={() => setInfoOpen(false)}
+        size={360}
+        destroyOnHidden
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <Button onClick={() => setInfoOpen(false)}>Скасувати</Button>
+            <Button type="primary" loading={savingInfo} onClick={() => infoForm.submit()}>Зберегти</Button>
+          </div>
+        }
+      >
+        <Form
+          form={infoForm}
+          layout="vertical"
+          preserve={false}
+          initialValues={{ fullName: admin.fullName, email: admin.email }}
+          onFinish={handleInfoSave}
+        >
+          <Form.Item label="Ім'я" name="fullName" rules={[{ required: true, whitespace: true, message: "Введіть ім'я" }]}>
+            <Input maxLength={100} />
+          </Form.Item>
+          {isSuperAdmin && (
+            <Form.Item
+              label="Email"
+              name="email"
+              extra="З цим email адмін входить, на нього йдуть листи про вхід з нового пристрою."
+              rules={[{ required: true, type: 'email', message: 'Введіть коректний email' }]}
+            >
+              <Input />
+            </Form.Item>
+          )}
+        </Form>
+      </Drawer>
 
       <Drawer
         title="Змінити пароль"

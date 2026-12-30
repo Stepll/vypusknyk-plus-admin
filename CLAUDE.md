@@ -164,9 +164,12 @@ src/
     │                                        # "Завантажити дизайн" → canvasRef.current.toDataURL() → download PNG
     │                                        # Завантажує: getCertificateDesign → getCertificateTemplateById + getCertificateFonts
     ├── admins/
-    │   ├── AdminsPage.tsx         # Таблиця з колонкою "Роль" (кольоровий тег); select ролі при створенні
-    │   └── AdminDetailPage.tsx    # Inline role select (SuperAdmin: іконка олівця → borderless select)
+    │   ├── AdminsPage.tsx         # Таблиця: роль, двофакторний вхід (лише для SuperAdmin), останній вхід; видалені з позначкою внизу
+    │   ├── AdminDetailPage.tsx    # Inline role select (SuperAdmin: іконка олівця → borderless select)
+    │                              # «Редагувати»: ім'я (своє або SuperAdmin), email (лише SuperAdmin)
     │                              # Password drawer (SuperAdmin → будь-хто; інші → тільки своя сторінка)
+    │   ├── AdminSecurityCard.tsx  # Двофакторний вхід, браузери, невдалі входи, посилання для AI (SuperAdmin або сам адмін)
+    │   └── AdminLogsCard.tsx      # Вкладки: Дії / Входи / Зміни облікового запису (право history або сам адмін)
     ├── warehouse/
     │   └── WarehousePage.tsx    # Облік товарів: таблиця продуктів (ID колонка), статистика, прихід/видача
     │                             # Підтримка ?openId=X — відкриває ProductDetailModal для товару після завантаження
@@ -392,6 +395,10 @@ src/
 | POST   | /api/v1/admin/admins                                  | Створити адміна (з roleId?)              |
 | DELETE | /api/v1/admin/admins/{id}                             | Soft delete адміна                       |
 | PATCH  | /api/v1/admin/admins/{id}/password                    | Змінити пароль → 204                     |
+| PATCH  | /api/v1/admin/admins/{id}/info                        | Змінити fullName/email                   |
+| GET    | /api/v1/admin/admins/{id}/security                    | 2FA, браузери, невдалі входи, посилання AI |
+| GET    | /api/v1/admin/admins/{id}/logs?kind=                  | Журнал адміна: actions / logins / account |
+| DELETE | /api/v1/admin/admins/{id}/assistant-tokens/{tokenId}  | Відкликати посилання AI → 204            |
 | PATCH  | /api/v1/admin/admins/{id}/role                        | Змінити роль → AdminAdminDetailResponse  |
 | GET    | /api/v1/admin/roles                                   | Список ролей                             |
 | POST   | /api/v1/admin/roles                                   | Створити роль                            |
@@ -858,6 +865,8 @@ Push у `main` репозиторію `vypusknyk-plus-backend` автомати�
 - `authStore.canOpen(key)`: перевірка права на фронті; `AdminLayout` показує 403 замість сторінки без доступу.
 - Нова сторінка: додати `pageKey` у меню `AdminLayout`, чекбокс у `RolesPage` і атрибут на контролер бекенду.
 - Додаткові ключі: `chats`, `settings.promotions`, `settings.notifications`, `settings.app`.
+
+**Рядки журналу** (`components/audit/AuditCells.tsx`, `constants/auditLog.ts`): спільні для «Історії змін» і сторінки адміна. Нова сутність журналу: адреса в `ENTITY_ROUTE`.
 
 ## Вхід адміна
 

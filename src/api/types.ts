@@ -508,6 +508,10 @@ export interface AdminAdminItem {
   email: string
   fullName: string
   createdAt: string
+  lastLoginAt: string | null
+  isDeleted: boolean
+  /** Only a super admin gets it */
+  twoFactorEnabled?: boolean | null
   role?: RoleInfo
 }
 
@@ -517,6 +521,7 @@ export interface AdminAdminDetail {
   fullName: string
   createdAt: string
   lastLoginAt: string | null
+  isDeleted: boolean
   role?: RoleInfo
 }
 

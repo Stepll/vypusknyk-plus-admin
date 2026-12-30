@@ -55,6 +55,13 @@ class AuthStore {
     }
   }
 
+  /** The admin changed their own name or e-mail */
+  updateInfo(info: { fullName: string; email: string }) {
+    if (!this.admin) return
+    this.admin = { ...this.admin, ...info }
+    localStorage.setItem(ADMIN_KEY, JSON.stringify(this.admin))
+  }
+
   logout() {
     this.token = null
     this.admin = null
