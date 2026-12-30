@@ -72,6 +72,8 @@ export const AUDIT_FIELD_NAMES: Record<string, string> = {
   Price: 'Ціна',
   MinOrder: 'Мін. кількість',
   ImageKey: 'Головне фото',
+  PreviewWide: 'Широке превʼю',
+  PreviewCrop: 'Зона фото в каталозі',
   Tags: 'Теги',
   Attributes: 'Характеристики',
   Description: 'Опис',

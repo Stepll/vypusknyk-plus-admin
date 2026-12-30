@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   Form, Input, InputNumber, Select, Switch, Button, Card,
-  Row, Col, Tag, Image, Upload, message, Popconfirm, Spin,
+  Row, Col, Tag, Upload, message, Popconfirm, Spin,
 } from 'antd'
 import {
   AppstoreOutlined, ArrowLeftOutlined, SaveOutlined,
-  DeleteOutlined, PlusOutlined,
+  DeleteOutlined, PlusOutlined, ScissorOutlined,
 } from '@ant-design/icons'
 import {
   getAdminProduct, createAdminProduct, updateAdminProduct,
@@ -16,7 +16,9 @@ import { getProductCategories } from '../../api/productCategories'
 import { productsStore } from '../../stores/ProductsStore'
 import { PRODUCT_COLORS } from '../../constants/productColors'
 import AttributesCard from './AttributesCard'
-import type { ProductAttribute, ProductAttributeSet, ProductCategoryResponse, ProductImageItem, SaveProductRequest } from '../../api/types'
+import PreviewCard from './PreviewCard'
+import PreviewEditor from './PreviewEditor'
+import type { AdminProductDetail, PreviewCrop, ProductAttribute, ProductAttributeSet, ProductCategoryResponse, ProductImageItem, SaveProductRequest } from '../../api/types'
 
 const COLOR_OPTIONS = Object.entries(PRODUCT_COLORS).map(([value, label]) => ({ value, label }))
 
@@ -26,9 +28,12 @@ export default function ProductEditPage() {
   const isNew = id === 'new'
 
   const [form] = Form.useForm()
+  const productName = Form.useWatch<string | undefined>('name', form)
   const [loading, setLoading] = useState(!isNew)
   const [saving, setSaving] = useState(false)
   const [images, setImages] = useState<ProductImageItem[]>([])
+  const [previewShape, setPreviewShape] = useState<{ wide: boolean; crop: PreviewCrop | null }>({ wide: false, crop: null })
+  const [previewOpen, setPreviewOpen] = useState(false)
   const [imageUploading, setImageUploading] = useState(false)
   const [tagInput, setTagInput] = useState('')
   const [tags, setTags] = useState<string[]>([])
@@ -37,6 +42,11 @@ export default function ProductEditPage() {
   const [savedId, setSavedId] = useState<number | null>(null)
   const [categories, setCategories] = useState<ProductCategoryResponse[]>([])
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
+
+  const showPhotos = (product: AdminProductDetail) => {
+    setImages(product.images ?? [])
+    setPreviewShape({ wide: product.previewWide, crop: product.previewCrop ?? null })
+  }
 
   useEffect(() => {
     getProductCategories().then(setCategories).catch(() => {})
@@ -63,7 +73,7 @@ export default function ProductEditPage() {
         setSelectedCategoryId(p.categoryId)
         setTags(p.tags)
         setAttributes(p.attributes)
-        setImages(p.images ?? [])
+        showPhotos(p)
         setSavedId(p.id)
       })
       .catch(() => { message.error('Не вдалося завантажити продукт'); navigate('/products') })
@@ -125,7 +135,7 @@ export default function ProductEditPage() {
     setImageUploading(true)
     try {
       const result = await uploadProductImage(productId, options.file as File)
-      setImages(result.images ?? [])
+      showPhotos(result)
       message.success('Зображення завантажено')
     } catch (error) {
       message.error(error instanceof Error ? error.message : 'Помилка завантаження зображення')
@@ -138,7 +148,7 @@ export default function ProductEditPage() {
     const productId = savedId ?? Number(id)
     try {
       const result = await deleteProductImage(productId, imageId)
-      setImages(result.images ?? [])
+      showPhotos(result)
       message.success('Зображення видалено')
     } catch {
       message.error('Помилка видалення зображення')
@@ -149,7 +159,7 @@ export default function ProductEditPage() {
     const productId = savedId ?? Number(id)
     try {
       const result = await setPreviewImage(productId, imageId)
-      setImages(result.images ?? [])
+      showPhotos(result)
     } catch {
       message.error('Помилка зміни превʼю')
     }
@@ -383,16 +393,32 @@ export default function ProductEditPage() {
                   }
                 >
                   {/* Preview */}
-                  <div style={{
-                    width: '100%', aspectRatio: '1', borderRadius: 10, overflow: 'hidden',
-                    background: 'linear-gradient(135deg, #059669, #0891b2)',
-                    marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  }}>
-                    {previewImage
-                      ? <Image src={previewImage.imageUrl} width="100%" height="100%" style={{ objectFit: 'cover' }} preview={false} />
-                      : <AppstoreOutlined style={{ fontSize: 48, color: 'rgba(255,255,255,0.4)' }} />
-                    }
-                  </div>
+                  {previewImage ? (
+                    <div style={{ marginBottom: 16 }}>
+                      <PreviewCard name={productName ?? ''} imageUrl={previewImage.imageUrl} {...previewShape} />
+                      <Button block icon={<ScissorOutlined />} style={{ marginTop: 12 }} onClick={() => setPreviewOpen(true)}>
+                        Налаштувати превʼю
+                      </Button>
+                      {previewOpen && (
+                        <PreviewEditor
+                          productId={savedId ?? Number(id)}
+                          name={productName ?? ''}
+                          imageUrl={previewImage.imageUrl}
+                          {...previewShape}
+                          onClose={() => setPreviewOpen(false)}
+                          onSaved={showPhotos}
+                        />
+                      )}
+                    </div>
+                  ) : (
+                    <div style={{
+                      width: '100%', aspectRatio: '3 / 2', borderRadius: 10,
+                      background: 'linear-gradient(135deg, #059669, #0891b2)',
+                      marginBottom: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    }}>
+                      <AppstoreOutlined style={{ fontSize: 48, color: 'rgba(255,255,255,0.4)' }} />
+                    </div>
+                  )}
 
                   {/* Image list */}
                   {images.length > 0 && (

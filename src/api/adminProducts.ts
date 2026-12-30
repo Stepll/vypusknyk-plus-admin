@@ -1,5 +1,5 @@
 import { apiFetch } from './client'
-import type { AdminProductDetail, ProductAttributeSet, SaveProductRequest } from './types'
+import type { AdminProductDetail, ProductAttributeSet, ProductPreviewRequest, SaveProductRequest } from './types'
 
 export const getAdminProduct = (id: number) =>
   apiFetch<AdminProductDetail>(`/api/v1/admin/products/${id}`)
@@ -32,3 +32,6 @@ export const deleteProductImage = (productId: number, imageId: number) =>
 
 export const setPreviewImage = (productId: number, imageId: number) =>
   apiFetch<AdminProductDetail>(`/api/v1/admin/products/${productId}/images/${imageId}/preview`, { method: 'PATCH' })
+
+export const setProductPreview = (productId: number, data: ProductPreviewRequest) =>
+  apiFetch<AdminProductDetail>(`/api/v1/admin/products/${productId}/preview`, { method: 'PUT', body: JSON.stringify(data) })

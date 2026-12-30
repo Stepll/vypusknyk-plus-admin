@@ -251,6 +251,20 @@ export interface ProductImageItem {
   isPreview: boolean
 }
 
+/** A part of a photo. All numbers are shares of the photo, from 0 to 1 */
+export interface PreviewCrop {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export interface ProductPreviewRequest {
+  /** A card for the whole row of the catalogue instead of a usual tile */
+  wide: boolean
+  crop: PreviewCrop | null
+}
+
 export interface ProductAttribute {
   name: string
   value: string
@@ -284,6 +298,8 @@ export interface AdminProductDetail {
   popular: boolean
   isNew: boolean
   imageUrl: string | null
+  previewWide: boolean
+  previewCrop: PreviewCrop | null
   isDeleted: boolean
   createdAt: string
   updatedAt: string
