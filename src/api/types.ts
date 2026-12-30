@@ -268,6 +268,7 @@ export interface ProductVariant {
   imageUrl?: string | null
   availability: ProductAvailability
   isDeleted: boolean
+  isRemoved: boolean
   /** Only the characteristics that differ inside the group */
   values: Record<string, string>
 }
@@ -286,6 +287,12 @@ export interface AdminProduct {
   availability: ProductAvailability
   variantGroup: string | null
   isDeleted: boolean
+  isRemoved: boolean
+}
+
+export interface ProductNeighbors {
+  previousId: number | null
+  nextId: number | null
 }
 
 export interface ProductImageItem {
@@ -350,6 +357,7 @@ export interface AdminProductDetail {
   variants: ProductVariant[]
   package: ProductPackage
   isDeleted: boolean
+  isRemoved: boolean
   createdAt: string
   updatedAt: string
   images: ProductImageItem[]
@@ -369,6 +377,7 @@ export interface SaveProductRequest {
   popular: boolean
   isNew: boolean
   isDeleted: boolean
+  isRemoved: boolean
   sku: string
   availability: ProductAvailability
   package: ProductPackage

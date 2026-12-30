@@ -1,8 +1,16 @@
 import { useState } from 'react'
 import { Button, Popconfirm, message } from 'antd'
-import { EyeInvisibleOutlined, EyeOutlined, LinkOutlined } from '@ant-design/icons'
+import { DeleteOutlined, EyeInvisibleOutlined, EyeOutlined, LinkOutlined } from '@ant-design/icons'
 import { setProductVariants } from '../../api/adminProducts'
 import { productsStore } from '../../stores/ProductsStore'
+import type { ProductStatus } from '../../constants/productStatus'
+
+const DONE: Record<ProductStatus, string> = { active: 'Зроблено активними', hidden: 'Приховано', removed: 'Видалено' }
+const ALREADY: Record<ProductStatus, string> = {
+  active: 'Ці товари вже активні',
+  hidden: 'Ці товари вже приховані',
+  removed: 'Ці товари вже видалені',
+}
 
 interface Props {
   ids: number[]
@@ -13,7 +21,7 @@ interface Props {
 
 /** What can be done at once with the products chosen in the table */
 export default function BulkStatusBar({ ids, total, onChange }: Props) {
-  const [busy, setBusy] = useState<'all' | 'show' | 'hide' | 'variants' | null>(null)
+  const [busy, setBusy] = useState<ProductStatus | 'all' | 'variants' | null>(null)
 
   const run = async (what: typeof busy, action: () => Promise<void>) => {
     setBusy(what)
@@ -26,11 +34,11 @@ export default function BulkStatusBar({ ids, total, onChange }: Props) {
     }
   }
 
-  const setHidden = (hidden: boolean) => run(hidden ? 'hide' : 'show', async () => {
-    const changed = await productsStore.setHidden(ids, hidden)
+  const setStatus = (status: ProductStatus) => run(status, async () => {
+    const changed = await productsStore.setStatus(ids, status)
     onChange([])
-    if (changed) message.success(`${hidden ? 'Приховано' : 'Зроблено активними'}: ${changed}`)
-    else message.info(hidden ? 'Ці товари вже приховані' : 'Ці товари вже активні')
+    if (changed) message.success(`${DONE[status]}: ${changed}`)
+    else message.info(ALREADY[status])
   })
 
   const link = () => run('variants', async () => {
@@ -46,20 +54,29 @@ export default function BulkStatusBar({ ids, total, onChange }: Props) {
       <Popconfirm
         title={`Зробити активними вибрані товари (${ids.length})?`}
         description="Покупці одразу побачать їх на сайті."
-        onConfirm={() => setHidden(false)}
+        onConfirm={() => setStatus('active')}
         okText="Так"
         cancelText="Ні"
       >
-        <Button icon={<EyeOutlined />} loading={busy === 'show'} disabled={busy !== null}>Зробити активними</Button>
+        <Button icon={<EyeOutlined />} loading={busy === 'active'} disabled={busy !== null}>Зробити активними</Button>
       </Popconfirm>
       <Popconfirm
         title={`Приховати вибрані товари (${ids.length})?`}
         description="Покупці їх більше не побачать. Повернути можна будь-коли."
-        onConfirm={() => setHidden(true)}
+        onConfirm={() => setStatus('hidden')}
         okText="Так"
         cancelText="Ні"
       >
-        <Button icon={<EyeInvisibleOutlined />} loading={busy === 'hide'} disabled={busy !== null}>Приховати</Button>
+        <Button icon={<EyeInvisibleOutlined />} loading={busy === 'hidden'} disabled={busy !== null}>Приховати</Button>
+      </Popconfirm>
+      <Popconfirm
+        title={`Видалити вибрані товари (${ids.length})?`}
+        description="Їх не буде ні на сайті, ні в цьому списку. Повернути можна через «Показати видалені»."
+        onConfirm={() => setStatus('removed')}
+        okText="Так"
+        cancelText="Ні"
+      >
+        <Button danger icon={<DeleteOutlined />} loading={busy === 'removed'} disabled={busy !== null}>Видалити</Button>
       </Popconfirm>
       {ids.length > 1 && ids.length <= 200 && (
         <Popconfirm

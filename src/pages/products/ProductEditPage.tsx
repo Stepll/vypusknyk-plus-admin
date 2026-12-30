@@ -13,18 +13,22 @@ import {
   uploadProductImage, deleteProductImage, setPreviewImage, getAttributeSets,
 } from '../../api/adminProducts'
 import { getProductCategories } from '../../api/productCategories'
-import { setProductsStatus } from '../../api/products'
 import { productsStore } from '../../stores/ProductsStore'
 import { PRODUCT_COLORS } from '../../constants/productColors'
 import { PRODUCT_AVAILABILITY } from '../../constants/productAvailability'
+import { PRODUCT_STATUS, flagsOf, statusOf } from '../../constants/productStatus'
 import AttributesCard from './AttributesCard'
 import PreviewCard from './PreviewCard'
 import PreviewEditor from './PreviewEditor'
+import ProductNeighbors from './ProductNeighbors'
+import ProductStatusTag from './ProductStatusTag'
 import VariantsCard from './VariantsCard'
 import type { AdminProductDetail, PreviewCrop, ProductAttribute, ProductAttributeSet, ProductCategoryResponse, ProductImageItem, ProductVariant, SaveProductRequest } from '../../api/types'
 
 const COLOR_OPTIONS = Object.entries(PRODUCT_COLORS).map(([value, label]) => ({ value, label }))
 const AVAILABILITY_OPTIONS = Object.entries(PRODUCT_AVAILABILITY).map(([value, label]) => ({ value, label }))
+
+const STATUS_OPTIONS = Object.entries(PRODUCT_STATUS).map(([value, label]) => ({ value, label }))
 
 const cardTitle = (text: string) => <span style={{ fontSize: 14, fontWeight: 600 }}>{text}</span>
 
@@ -37,6 +41,8 @@ export default function ProductEditPage() {
   const productName = Form.useWatch<string | undefined>('name', form)
   const [loading, setLoading] = useState(!isNew)
   const [saving, setSaving] = useState(false)
+  const [changed, setChanged] = useState(false)
+  const [savedStatus, setSavedStatus] = useState(flagsOf('active'))
   const [images, setImages] = useState<ProductImageItem[]>([])
   const [previewShape, setPreviewShape] = useState<{ wide: boolean; crop: PreviewCrop | null }>({ wide: false, crop: null })
   const [previewOpen, setPreviewOpen] = useState(false)
@@ -62,9 +68,11 @@ export default function ProductEditPage() {
 
   useEffect(() => {
     if (isNew) return
+    let left = false // another product was opened before this one loaded
     setLoading(true)
     getAdminProduct(Number(id))
       .then(p => {
+        if (left) return
         form.setFieldsValue({
           name: p.name,
           description: p.description,
@@ -75,7 +83,7 @@ export default function ProductEditPage() {
           color: p.color ?? undefined,
           popular: p.popular,
           isNew: p.isNew,
-          isDeleted: p.isDeleted,
+          status: statusOf(p),
           sku: p.sku ?? undefined,
           availability: p.availability,
           // Each one by name: an absent field would keep the number of the previous product
@@ -92,9 +100,13 @@ export default function ProductEditPage() {
         setAttributes(p.attributes)
         showPhotos(p)
         setSavedId(p.id)
+        setTagInput('')
+        setSavedStatus(p)
+        setChanged(false)
       })
-      .catch(() => { message.error('Не вдалося завантажити продукт'); navigate('/products') })
-      .finally(() => setLoading(false))
+      .catch(() => { if (!left) { message.error('Не вдалося завантажити продукт'); navigate('/products') } })
+      .finally(() => { if (!left) setLoading(false) })
+    return () => { left = true }
   }, [id, isNew, form, navigate])
 
   const subcategoryOptions = categories
@@ -106,8 +118,18 @@ export default function ProductEditPage() {
     form.setFieldValue('subcategoryId', undefined)
   }
 
-  const handleSave = async () => {
-    const values = await form.validateFields()
+  const changeTags = (next: string[]) => {
+    setTags(next)
+    setChanged(true)
+  }
+
+  /** Answers whether the product was saved */
+  const handleSave = async (): Promise<boolean> => {
+    const values = await form.validateFields().catch(() => null)
+    if (!values) {
+      message.error('Перевірте поля, позначені червоним')
+      return false
+    }
     const request: SaveProductRequest = {
       name: values.name,
       description: values.description ?? '',
@@ -120,7 +142,7 @@ export default function ProductEditPage() {
       attributes: attributes.filter(a => a.value.trim()),
       popular: values.popular ?? false,
       isNew: values.isNew ?? false,
-      isDeleted: values.isDeleted ?? false,
+      ...flagsOf(values.status),
       sku: values.sku ?? '',
       availability: values.availability,
       package: values.package ?? {},
@@ -136,12 +158,16 @@ export default function ProductEditPage() {
       } else {
         const saved = await updateAdminProduct(Number(id), request)
         setAttributes(saved.attributes)
+        setSavedStatus(saved)
+        setChanged(false)
         setVariants(saved.variants) // their names come from the characteristics
         message.success('Збережено')
         productsStore.fetchProducts()
       }
+      return true
     } catch (error) {
       message.error(error instanceof Error ? error.message : 'Помилка збереження')
+      return false
     } finally {
       setSaving(false)
     }
@@ -188,15 +214,14 @@ export default function ProductEditPage() {
 
   const handleAddTag = () => {
     const t = tagInput.trim()
-    if (t && !tags.includes(t)) setTags([...tags, t])
+    if (t && !tags.includes(t)) changeTags([...tags, t])
     setTagInput('')
   }
 
   const handleDelete = async () => {
     try {
-      await setProductsStatus([Number(id)], true)
-      message.success('Товар прибрано із сайту')
-      productsStore.fetchProducts()
+      await productsStore.setStatus([Number(id)], 'removed')
+      message.success('Товар видалено')
       navigate('/products')
     } catch {
       message.error('Помилка видалення')
@@ -224,16 +249,22 @@ export default function ProductEditPage() {
             <h2 style={{ fontSize: 20, fontWeight: 600, color: '#1a1a2e', margin: 0 }}>
               {isNew ? 'Новий продукт' : 'Редагування продукту'}
             </h2>
-            <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>
-              {isNew ? 'Заповніть дані нового товару' : `ID: ${id}`}
-            </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#8c8c8c', fontSize: 13 }}>
+              {isNew ? 'Заповніть дані нового товару' : (
+                <>
+                  ID: {id}
+                  <ProductNeighbors productId={Number(id)} changed={changed} onSave={handleSave} />
+                  {savedStatus.isDeleted && <ProductStatusTag product={savedStatus} />}
+                </>
+              )}
+            </div>
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          {!isNew && (
+          {!isNew && !savedStatus.isRemoved && (
             <Popconfirm
-              title="Прибрати товар із сайту?"
-              description="Його можна повернути: статус «Активний»."
+              title="Видалити товар?"
+              description="Його не буде ні на сайті, ні в списку товарів. Повернути можна через «Показати видалені» над списком."
               onConfirm={handleDelete}
               okText="Так"
               cancelText="Ні"
@@ -253,7 +284,7 @@ export default function ProductEditPage() {
         </div>
       </div>
 
-      <Form form={form} layout="vertical" initialValues={{ minOrder: 1, popular: false, isNew: false, isDeleted: false, availability: 'made_to_order' }}>
+      <Form form={form} layout="vertical" onValuesChange={() => setChanged(true)} initialValues={{ minOrder: 1, popular: false, isNew: false, status: 'active', availability: 'made_to_order' }}>
         <Row gutter={24} align="top">
 
           {/* Left column — main form + settings */}
@@ -316,7 +347,7 @@ export default function ProductEditPage() {
                     <Tag
                       key={tag}
                       closable
-                      onClose={() => setTags(tags.filter(t => t !== tag))}
+                      onClose={() => changeTags(tags.filter(t => t !== tag))}
                       style={{ fontSize: 13 }}
                     >
                       {tag}
@@ -362,7 +393,7 @@ export default function ProductEditPage() {
             <AttributesCard
               templates={attributeSets.find(s => s.categoryId === selectedCategoryId)?.attributes ?? []}
               value={attributes}
-              onChange={setAttributes}
+              onChange={next => { setAttributes(next); setChanged(true) }}
             />
 
             <VariantsCard
@@ -418,13 +449,8 @@ export default function ProductEditPage() {
                     <Switch />
                   </Form.Item>
                 </div>
-                <Form.Item label="Статус" name="isDeleted" style={{ marginBottom: 0 }}>
-                  <Select
-                    options={[
-                      { value: false, label: 'Активний' },
-                      { value: true, label: 'Прихований' },
-                    ]}
-                  />
+                <Form.Item label="Статус" name="status" style={{ marginBottom: 0 }}>
+                  <Select options={STATUS_OPTIONS} />
                 </Form.Item>
               </div>
             </Card>

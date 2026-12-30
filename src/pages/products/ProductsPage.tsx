@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { observer } from 'mobx-react-lite'
-import { Table, Button, Input, Popconfirm, Image, Tag, Segmented, Space, message, Tooltip } from 'antd'
+import { Table, Button, Checkbox, Input, Popconfirm, Image, Tag, Segmented, Space, message, Tooltip } from 'antd'
 import {
   DeleteOutlined, AppstoreOutlined, EditOutlined, PlusOutlined,
-  DownloadOutlined, UploadOutlined,
+  DownloadOutlined, UndoOutlined, UploadOutlined,
 } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { productsStore } from '../../stores/ProductsStore'
@@ -14,6 +14,17 @@ import type { AdminProduct } from '../../api/types'
 import { PRODUCT_AVAILABILITY } from '../../constants/productAvailability'
 import BulkStatusBar from './BulkStatusBar'
 import ProductImportModal from './ProductImportModal'
+import ProductStatusTag from './ProductStatusTag'
+import type { ProductStatus } from '../../constants/productStatus'
+
+const setStatus = async (id: number, status: ProductStatus) => {
+  try {
+    await productsStore.setStatus([id], status)
+    message.success(status === 'removed' ? 'Товар видалено' : 'Товар повернуто, він прихований')
+  } catch (error) {
+    message.error(error instanceof Error ? error.message : 'Не вдалося зберегти')
+  }
+}
 
 const buildColumns = (navigate: ReturnType<typeof useNavigate>) => [
   { title: 'ID', dataIndex: 'id', key: 'id', width: 60 },
@@ -41,9 +52,9 @@ const buildColumns = (navigate: ReturnType<typeof useNavigate>) => [
     title: 'Статус',
     dataIndex: 'isDeleted',
     key: 'isDeleted',
-    render: (v: boolean, r: AdminProduct) => (
+    render: (_: boolean, r: AdminProduct) => (
       <Space size={4} wrap>
-        {v ? <Tag>Прихований</Tag> : <Tag color="green">Активний</Tag>}
+        <ProductStatusTag product={r} />
         {r.availability === 'out_of_stock' && <Tag color="orange">{PRODUCT_AVAILABILITY.out_of_stock}</Tag>}
       </Space>
     ),
@@ -59,15 +70,26 @@ const buildColumns = (navigate: ReturnType<typeof useNavigate>) => [
           size="small"
           onClick={() => navigate(`/products/${r.id}`)}
         />
-        <Popconfirm
-          title="Прибрати товар із сайту?"
-          description="Його можна повернути: статус «Активний» у формі товару."
-          onConfirm={() => productsStore.deleteProduct(r.id)}
-          okText="Так"
-          cancelText="Ні"
-        >
-          <Button danger icon={<DeleteOutlined />} size="small" />
-        </Popconfirm>
+        {r.isRemoved ? (
+          <Tooltip title="Повернути в список прихованим">
+            <Button
+              icon={<UndoOutlined />}
+              size="small"
+              aria-label={`Повернути товар ${r.name}`}
+              onClick={() => setStatus(r.id, 'hidden')}
+            />
+          </Tooltip>
+        ) : (
+          <Popconfirm
+            title="Видалити товар?"
+            description="Його не буде ні на сайті, ні в цьому списку. Повернути можна через «Показати видалені»."
+            onConfirm={() => setStatus(r.id, 'removed')}
+            okText="Так"
+            cancelText="Ні"
+          >
+            <Button danger icon={<DeleteOutlined />} size="small" aria-label={`Видалити товар ${r.name}`} />
+          </Popconfirm>
+        )}
       </Space>
     ),
   },
@@ -191,6 +213,16 @@ const ProductsPage = observer(() => {
           aria-label="Пошук товарів"
           style={{ width: 280, maxWidth: '100%' }}
         />
+        <Checkbox
+          checked={productsStore.withRemoved}
+          disabled={productsStore.hidden === false}
+          onChange={e => {
+            setSelected([])
+            productsStore.setWithRemoved(e.target.checked)
+          }}
+        >
+          Показати видалені
+        </Checkbox>
       </Space>
       {selected.length > 0 && <BulkStatusBar ids={selected} total={productsStore.total} onChange={setSelected} />}
       <Table

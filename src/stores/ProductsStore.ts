@@ -1,6 +1,8 @@
 import { makeAutoObservable, runInAction } from 'mobx'
 import * as api from '../api/products'
 import type { AdminProduct } from '../api/types'
+import { flagsOf } from '../constants/productStatus'
+import type { ProductStatus } from '../constants/productStatus'
 
 class ProductsStore {
   products: AdminProduct[] = []
@@ -10,6 +12,7 @@ class ProductsStore {
   /** null shows all products, otherwise only the hidden or only the active ones */
   hidden: boolean | null = null
   search = ''
+  withRemoved = false
   loading = false
   error: string | null = null
 
@@ -17,11 +20,15 @@ class ProductsStore {
     makeAutoObservable(this)
   }
 
+  private get filter() {
+    return { hidden: this.hidden, search: this.search, withRemoved: this.withRemoved }
+  }
+
   async fetchProducts() {
     this.loading = true
     this.error = null
     try {
-      const data = await api.getProducts(this.page, this.pageSize, this.hidden, this.search)
+      const data = await api.getProducts(this.page, this.pageSize, this.filter)
       // The last page may be gone after its products got another status
       const lastPage = Math.max(1, Math.ceil(data.total / this.pageSize))
       if (this.page > lastPage) return this.setPage(lastPage)
@@ -36,20 +43,19 @@ class ProductsStore {
     }
   }
 
-  async deleteProduct(id: number) {
-    await api.deleteProduct(id)
-    await this.fetchProducts()
+  neighborsOf(id: number) {
+    return api.getProductNeighbors(id, this.filter)
   }
 
-  async setHidden(ids: number[], hidden: boolean) {
-    const { changed } = await api.setProductsStatus(ids, hidden)
+  async setStatus(ids: number[], status: ProductStatus) {
+    const { changed } = await api.setProductsStatus(ids, flagsOf(status))
     await this.fetchProducts()
     return changed
   }
 
   /** Every product that matches the filter, not only this page */
   async allIds() {
-    return (await api.getProducts(1, this.total, this.hidden, this.search)).items.map(p => p.id)
+    return (await api.getProducts(1, this.total, this.filter)).items.map(p => p.id)
   }
 
   setPage(page: number, pageSize = this.pageSize): Promise<void> {
@@ -65,6 +71,11 @@ class ProductsStore {
 
   setHiddenFilter(hidden: boolean | null) {
     this.hidden = hidden
+    return this.setPage(1)
+  }
+
+  setWithRemoved(withRemoved: boolean) {
+    this.withRemoved = withRemoved
     return this.setPage(1)
   }
 }

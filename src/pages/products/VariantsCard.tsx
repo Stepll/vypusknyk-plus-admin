@@ -6,6 +6,7 @@ import { setProductVariants } from '../../api/adminProducts'
 import { getProducts } from '../../api/products'
 import type { AdminProduct, AdminProductDetail, ProductVariant } from '../../api/types'
 import { PRODUCT_AVAILABILITY } from '../../constants/productAvailability'
+import ProductStatusTag from './ProductStatusTag'
 
 interface Props {
   /** null until the product is saved */
@@ -29,7 +30,7 @@ export default function VariantsCard({ productId, variants, onSaved }: Props) {
     let left = false
     const timer = setTimeout(() => {
       setLoading(true)
-      getProducts(1, 30, null, search.trim())
+      getProducts(1, 30, { search: search.trim() })
         .then(page => { if (!left) setFound(page.items) })
         .catch(() => { if (!left) setFound([]) })
         .finally(() => { if (!left) setLoading(false) })
@@ -89,7 +90,7 @@ export default function VariantsCard({ productId, variants, onSaved }: Props) {
                 {v.id === productId ? <strong>{v.name}</strong> : <Link to={`/products/${v.id}`} target="_blank">{v.name}</Link>}
                 <div style={{ color: '#8c8c8c', fontSize: 12 }}>{describe(v)}</div>
                 {v.id === productId && <Tag color="green">Цей товар</Tag>}
-                {v.isDeleted && <Tag>Прихований</Tag>}
+                {v.isDeleted && <ProductStatusTag product={v} />}
                 {v.availability === 'out_of_stock' && <Tag color="orange">{PRODUCT_AVAILABILITY.out_of_stock}</Tag>}
               </div>
               <Button
