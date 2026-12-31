@@ -4,7 +4,8 @@ import type { OrderSource } from './types'
 /** Same names as in VisitChannel on the server */
 export const VISIT_CHANNELS: Record<string, string> = {
   direct: 'Напряму або невідомо',
-  google: 'Google',
+  google: 'Google (пошук)',
+  google_ads: 'Реклама Google',
   bing: 'Bing',
   chatgpt: 'ChatGPT',
   claude: 'Claude',
@@ -25,6 +26,7 @@ export interface MetricsChannel {
   channel: string
   visits: number
   orders: number
+  paid: number
   total: number
 }
 

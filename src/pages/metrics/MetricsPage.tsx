@@ -126,7 +126,7 @@ function Metrics({ data }: { data: MetricsResponse }) {
       </Col>
 
       <Col xs={24} xl={12}>
-        <Block title="Звідки приходять на сайт" note="Замовлення рахується за тим, хто останнім привів покупця протягом 30 днів. Застосунки часто не кажуть, звідки людина, тоді це «Напряму або невідомо».">
+        <Block title="Звідки приходять на сайт" note="Замовлення рахується за тим, хто останнім привів покупця протягом 30 днів. Застосунки часто не кажуть, звідки людина, тоді це «Напряму або невідомо». Оплачено: надійшла вся потрібна передоплата.">
           <Table<MetricsChannel>
             rowKey="channel" size="small" pagination={false} dataSource={channels}
             locale={{ emptyText: 'Відвідувань немає' }}
@@ -137,6 +137,7 @@ function Metrics({ data }: { data: MetricsResponse }) {
               },
               { title: 'Відвідувань', dataIndex: 'visits', align: 'right', render: number },
               { title: 'Замовлень', dataIndex: 'orders', align: 'right', render: number },
+              { title: 'Оплачено', dataIndex: 'paid', align: 'right', render: number },
               { title: 'Сума', dataIndex: 'total', align: 'right', render: money },
             ]}
           />

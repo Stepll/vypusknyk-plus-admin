@@ -111,6 +111,8 @@ export interface AdminOrder {
   source: OrderSource
   /** What brought the buyer to the site, see VISIT_CHANNELS */
   channel?: string
+  /** The buyer clicked a Google ad within 30 days before the order */
+  fromAd: boolean
   /** Made by an assistant and not confirmed by a person yet */
   isDraft: boolean
   total: number

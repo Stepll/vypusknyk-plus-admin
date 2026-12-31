@@ -257,7 +257,7 @@ export default function OrderDetailPage() {
                 : <Tag style={{ margin: 0 }}>{order.status}</Tag>
               }
             </div>
-            <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>{createdAt} · {ORDER_SOURCES[order.source]}{order.channel && order.channel !== 'direct' && ` · прийшли з: ${VISIT_CHANNELS[order.channel] ?? order.channel}`}</p>
+            <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>{createdAt} · {ORDER_SOURCES[order.source]}{order.channel && order.channel !== 'direct' && ` · прийшли з: ${VISIT_CHANNELS[order.channel] ?? order.channel}`}{order.fromAd && order.channel !== 'google_ads' && ' · раніше натискали на рекламу Google'}</p>
           </div>
         </div>
         {!order.isDraft && <Select
