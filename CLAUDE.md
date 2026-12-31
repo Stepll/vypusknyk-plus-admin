@@ -50,7 +50,8 @@ src/
 │   ├── ribbonPrintTypes.ts    # CRUD /admin/ribbon-print-types
 │   ├── ribbonEmblems.ts       # CRUD /admin/ribbon-emblems + uploadRibbonEmblemSvg(id, side, file)
 │   ├── constructorRules.ts    # CRUD /admin/constructor-rules/incompatibilities + /forced-texts
-│   ├── chat.ts                # ChatMessageDto, ChatConversationListItem; getConversations(), getConversationMessages(id)
+│   ├── chat.ts                # ChatMessageDto, ChatConversationListItem; getConversations(), getConversationMessages(id),
+│   │                          # sendChatFile(id, file, text), getChatFile(message) → Blob
 │   ├── promotions.ts          # AdminPromotionResponse (scope: Global/Category/Volume/Bundle, targets[], volumeTiers[], bundleItems[]),
 │   │                          # AdminPromoCodeResponse (code?: string — nullable для task-only),
 │   │                          # SavePromotionRequest (targetCategoryIds[], targetSubcategoryIds[], volumeTiers[], bundleItems[]),
@@ -105,6 +106,8 @@ src/
 │   │                                  # Клік на сповіщення → navigate до /orders/:id або /users/:id
 │   │                                  # "Позначити всі прочитаними" кнопка
 │   ├── chat/
+│   │   ├── ChatFile.tsx     # Файл у повідомленні: фото з переглядом, решта кнопкою завантаження
+│   │   ├── chatFiles.ts     # Дозволені типи й розмір, ті самі в магазині й у ChatFile.cs бекенду
 │   │   ├── ChatPanel.tsx    # Shared компонент: ліва панель (список розмов) + права (повідомлення + input)
 │   │   │                    # Пропс: compact?: boolean (для floating widget)
 │   │   │                    # Auto-scroll на нові повідомлення через useRef + useEffect
@@ -827,6 +830,10 @@ src/
 **Чат після обриву**: `ChatStore.start()` під'єднується знову, входить у відкриту розмову і довантажує пропущене. Повідомлення стають прочитаними, лише коли панель чату на екрані (`panelShown`/`panelHidden`).
 
 **Чат, старі повідомлення**: сервер віддає по 200 (`?before=ID`), кнопка «Показати попередні» в `ChatPanel`.
+
+**Файли в чаті**: скріпка, вставка з буфера або перетягування в розмову, до 10 файлів по 10 МБ. Файли віддає лише API з токеном, тому `ChatFile` завантажує їх запитом і показує через `blob:`, а не посиланням; фото вантажаться, коли їх видно. Те, що покупець надіслав у Telegram-боті, теж видно тут.
+
+**Завдання**: коли покупець виконав завдання, бекенд сам надсилає йому лист і повідомлення в Telegram про знижку. Окремих налаштувань для цього немає.
 
 **SVG-емблеми**: перед вставкою на сторінку проходять через `utils/cleanSvg.ts`.
 

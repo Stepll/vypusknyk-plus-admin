@@ -162,6 +162,12 @@ class ChatStore {
     await this.connection.invoke('SendMessage', this.activeConversationId, text)
   }
 
+  /** With the text of the message, if there is any. The message itself comes back through the hub too */
+  async sendFile(conversationId: number, file: File, text: string) {
+    const sent = await api.sendChatFile(conversationId, file, text)
+    this.addMessages(conversationId, [sent])
+  }
+
   setWidgetOpen(open: boolean) {
     this.isWidgetOpen = open
   }

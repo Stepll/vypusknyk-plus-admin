@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { observer } from 'mobx-react-lite'
-import { Input, Badge, Avatar, Empty, Spin, Button, message } from 'antd'
-import { ArrowLeftOutlined, SendOutlined, UserOutlined, MessageOutlined } from '@ant-design/icons'
+import { Input, Badge, Avatar, Empty, Spin, Button, Tag, message } from 'antd'
+import { ArrowLeftOutlined, PaperClipOutlined, SendOutlined, UserOutlined, MessageOutlined } from '@ant-design/icons'
 import { chatStore } from '../../stores/ChatStore'
 import type { ChatConversationListItem } from '../../api/chat'
+import ChatFile from './ChatFile'
+import { FILE_TYPES, MAX_FILES, refusal, sizeText } from './chatFiles'
 
 interface Props {
   compact?: boolean
@@ -11,7 +13,9 @@ interface Props {
 
 const ChatPanel = observer(({ compact = false }: Props) => {
   const [input, setInput] = useState('')
+  const [files, setFiles] = useState<File[]>([])
   const [sending, setSending] = useState(false)
+  const filePicker = useRef<HTMLInputElement>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -23,19 +27,50 @@ const ChatPanel = observer(({ compact = false }: Props) => {
     return () => chatStore.panelHidden()
   }, [])
 
-  const canSend = !!input.trim() && chatStore.isConnected && !sending
+  // A file chosen for one buyer must not go to another
+  useEffect(() => setFiles([]), [chatStore.activeConversationId])
+
+  const canSend = (!!input.trim() || files.length > 0) && chatStore.isConnected && !sending
 
   const handleSend = async () => {
-    if (!canSend) return
+    const conversationId = chatStore.activeConversationId
+    if (!canSend || !conversationId) return
     setSending(true)
+    // What has been sent goes away at once, so another attempt sends only the rest
+    let text = input.trim()
     try {
-      await chatStore.sendMessage(input.trim())
+      for (const file of files) {
+        await chatStore.sendFile(conversationId, file, text)
+        text = ''
+        setInput('')
+        setFiles(rest => rest.filter(f => f !== file))
+      }
+      if (text) await chatStore.sendMessage(text)
       setInput('')
-    } catch {
-      message.error('Повідомлення не надіслано. Спробуйте ще раз.')
+    } catch (e) {
+      message.error(files.length && e instanceof Error ? `Не надіслано: ${e.message}` : 'Повідомлення не надіслано. Спробуйте ще раз.')
     } finally {
       setSending(false)
     }
+  }
+
+  const addFiles = (chosen: Iterable<File>) => {
+    const all = [...chosen]
+    const good = [...files, ...all.filter(f => !refusal(f))]
+    const problem = all.map(refusal).find(Boolean) ?? (good.length > MAX_FILES ? `За один раз можна надіслати до ${MAX_FILES} файлів.` : '')
+    if (problem) message.warning(problem)
+    setFiles(good.slice(0, MAX_FILES))
+  }
+
+  const handlePaste = (e: React.ClipboardEvent) => {
+    if (!e.clipboardData.files.length) return
+    e.preventDefault()
+    addFiles(e.clipboardData.files)
+  }
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault()
+    if (chatStore.activeConversationId && !sending) addFiles(e.dataTransfer.files)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -76,7 +111,7 @@ const ChatPanel = observer(({ compact = false }: Props) => {
       </div>
 
       {/* Вікно повідомлень */}
-      <div className="chat-panel__talk" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div className="chat-panel__talk" onDragOver={e => e.preventDefault()} onDrop={handleDrop} style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {!chatStore.activeConversationId ? (
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#bfbfbf' }}>
             <div style={{ textAlign: 'center' }}>
@@ -137,7 +172,8 @@ const ChatPanel = observer(({ compact = false }: Props) => {
                       fontSize: compact ? 12 : 13,
                       lineHeight: 1.5,
                     }}>
-                      <div>{msg.text}</div>
+                      {msg.file && <ChatFile message={msg} compact={compact} />}
+                      {msg.text && <div style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{msg.text}</div>}
                       <div style={{
                         fontSize: 10,
                         marginTop: 3,
@@ -159,6 +195,19 @@ const ChatPanel = observer(({ compact = false }: Props) => {
               </div>
             )}
 
+            {files.length > 0 && (
+              <div style={{ padding: compact ? '6px 10px 0' : '8px 20px 0', background: '#fff', maxHeight: 110, overflowY: 'auto', flexShrink: 0 }}>
+                {files.map((file, i) => (
+                  <Tag
+                    key={`${file.name}-${i}`} closable={!sending} onClose={e => { e.preventDefault(); setFiles(files.filter(f => f !== file)) }}
+                    style={{ marginBottom: 4, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere' }}
+                  >
+                    {file.name} ({sizeText(file.size)})
+                  </Tag>
+                ))}
+              </div>
+            )}
+
             {/* Інпут */}
             <div style={{
               padding: compact ? '8px 10px' : '12px 20px',
@@ -168,10 +217,22 @@ const ChatPanel = observer(({ compact = false }: Props) => {
               gap: 8,
               flexShrink: 0,
             }}>
+              <input
+                ref={filePicker} type="file" hidden multiple accept={`image/*,${FILE_TYPES}`}
+                onChange={e => {
+                  addFiles(e.target.files ?? [])
+                  e.target.value = '' // the same file may be chosen again
+                }}
+              />
+              <Button
+                icon={<PaperClipOutlined />} size={compact ? 'small' : 'middle'} shape="circle" disabled={sending}
+                aria-label="Додати фото або файл" title="Фото, PDF, Word, Excel, до 10 МБ" onClick={() => filePicker.current?.click()}
+              />
               <Input
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
+                onPaste={handlePaste}
                 maxLength={2000}
                 placeholder="Написати повідомлення..."
                 size={compact ? 'small' : 'middle'}
@@ -180,6 +241,8 @@ const ChatPanel = observer(({ compact = false }: Props) => {
               <Button
                 type="primary"
                 icon={<SendOutlined />}
+                loading={sending}
+                aria-label="Надіслати"
                 size={compact ? 'small' : 'middle'}
                 onClick={handleSend}
                 disabled={!canSend}

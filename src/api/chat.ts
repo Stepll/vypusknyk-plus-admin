@@ -1,11 +1,13 @@
-import { apiFetch } from './client'
+import { apiFetch, apiFetchBlob } from './client'
 
 export interface ChatMessageDto {
   id: number
   conversationId: number
   senderType: 'User' | 'Admin'
   senderId: number
+  /** Empty when there is only a file */
   text: string
+  file?: { name: string; size: number; isPicture: boolean } | null
   sentAt: string
   isRead: boolean
 }
@@ -29,3 +31,13 @@ export const CHAT_PAGE = 200
 
 export const getConversationMessages = (id: number, before?: number) =>
   apiFetch<ChatMessageDto[]>(`/api/v1/admin/chats/${id}/messages${before ? `?before=${before}` : ''}`)
+
+export const sendChatFile = (conversationId: number, file: File, text: string) => {
+  const body = new FormData()
+  body.append('file', file)
+  body.append('text', text)
+  return apiFetch<ChatMessageDto>(`/api/v1/admin/chats/${conversationId}/files`, { method: 'POST', body })
+}
+
+export const getChatFile = (message: ChatMessageDto) =>
+  apiFetchBlob(`/api/v1/admin/chats/${message.conversationId}/files/${message.id}`)
