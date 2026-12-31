@@ -60,6 +60,8 @@ export interface NotificationAdminRecipientDto {
   id: number;
   fullName: string;
   email: string;
+  /** Empty until the admin connects Telegram */
+  telegramId?: string;
 }
 
 export const getNotificationRecipients = () =>

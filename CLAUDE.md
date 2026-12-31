@@ -209,7 +209,7 @@ src/
         │                          # Одна кнопка "Зберегти зміни" → updateAppSettings (bulk PUT)
         ├── NotificationsPage.tsx  # Таблиця тригерів: new_order, order_status_changed (expandable з per-status дочірніми),
         │                          # new_user. Drawer: таби System/Email/Telegram + Divider перед шаблоном + MetadataTable
-        │                          # System: картки адмінів + Select; Email: теги адрес; Telegram: теги user ID
+        │                          # System: картки адмінів + Select; Email: теги адрес; Telegram: вибір з адмінів, які під'єднали бота (telegramId)
         │                          # Recipients з /notification-triggers/recipients (Super Admin id=0 першим)
         │                          # ВАЖЛИВО: handleSave використовує form.getFieldsValue(true) — повертає значення
         │                          # незмонтованих Form.Item (вкладки Email/Telegram які не були відкриті)
@@ -736,7 +736,7 @@ src/
 - Тригери: `new_order`, `order_status_changed`, `order_status_changed:{statusName}` (sub-тригери), `new_user`
 - Шаблони `{{variable}}` підставляються на бекенді; доступні змінні відображаються в MetadataTable у drawer
 - Super Admin (id=0): тільки real-time push через SignalR, без запису в БД (немає рядка в таблиці Admins)
-- Email відправляється через `SendRawEmailAsync` якщо `EmailEnabled=true`; Telegram — конфіг є, відправки немає
+- Email відправляється через `SendRawEmailAsync` якщо `EmailEnabled=true`; Telegram надсилає бот (черга `TelegramMessages` на бекенді), отримувачами можуть бути лише адміни, які його під'єднали. Порожній шаблон: текст складає бекенд. У групи бот не пише, `telegramGroupEnabled` завжди false
 
 **URL-based drawer opening (`?openId=X`):**
 - Всі сторінки з drawer-редагуванням підтримують URL-параметр `?openId=X` — після завантаження даних автоматично відкривається drawer для запису з відповідним ID
@@ -873,6 +873,7 @@ Push у `main` репозиторію `vypusknyk-plus-backend` автомати�
 - **Двофакторний вхід** (`components/security/SecurityDrawer.tsx`, щит у шапці, `api/twoFactor.ts`): кожен адмін вмикає сам. `authStore.login` повертає `'code'`, коли потрібен код із застосунку або резервний.
 - Втрачений телефон: SuperAdmin скидає двофакторний вхід на сторінці адміна. Для головного адміна з `.env` (ID 0) див. CLAUDE.md бекенду.
 - Пароль адміна від 12 символів, для зміни свого потрібен поточний. Зміна пароля або ролі закриває сесії цього адміна.
+- **Telegram** (`components/security/TelegramDrawer.tsx`, літачок у шапці, `api/telegram.ts`): кожен адмін сам під'єднує свій Telegram до бота магазину (окремий проект `vypusknyk-plus-bot`), для цього потрібен пароль. Посилання діє 10 хвилин і один раз. Права в боті ті самі, що в ролі, паролів, ролей і налаштувань там немає. Після зміни пароля чи ролі від'єднується. Дії з бота в «Історії змін» мають позначку «(через Telegram)». Поки на сервері не вказано ключ бота, вікно каже, що бот не налаштований.
 - **Claude і ChatGPT** (`components/security/AssistantDrawer.tsx`, робот у шапці, `api/mcpTokens.ts`): кожен адмін сам створює посилання-ключ для AI-помічника, для цього потрібен пароль. Показується один раз. Права ті самі, що в ролі, паролів, ролей і налаштувань серед інструментів немає. Перестає діяти після зміни пароля чи ролі або через 90 днів без використання. Дії помічника в «Історії змін» мають позначку «(через AI)». Товари помічник додає лише прихованими, статус «Активний» вибирає людина. Новий інструмент: назва в `TOOLS` (`MetricsPage`) і речення в тексті цього вікна.
 - Входи й невдалі спроби є в «Історії змін», про новий пристрій (`admin_device` у localStorage) іде лист.
 

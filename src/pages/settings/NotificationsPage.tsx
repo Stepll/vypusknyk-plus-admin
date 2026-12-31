@@ -229,8 +229,7 @@ function EmailTab({ form, triggerKey }: { form: ReturnType<typeof Form.useForm>[
 
 // ── Telegram Tab ──────────────────────────────────────────────────────────────
 
-function TelegramTab({ form, triggerKey }: { form: ReturnType<typeof Form.useForm>[0]; triggerKey: string }) {
-  const [newId, setNewId] = useState('')
+function TelegramTab({ form, admins, triggerKey }: { form: ReturnType<typeof Form.useForm>[0]; admins: AdminOption[]; triggerKey: string }) {
   const [ids, setIds] = useState<string[]>([])
 
   useEffect(() => {
@@ -242,47 +241,29 @@ function TelegramTab({ form, triggerKey }: { form: ReturnType<typeof Form.useFor
     form.setFieldValue('telegramUserIds', next)
   }
 
-  const add = () => {
-    const trimmed = newId.trim()
-    if (!trimmed || ids.includes(trimmed)) return
-    update([...ids, trimmed])
-    setNewId('')
-  }
+  const connected = admins.filter(a => a.telegramId)
 
   return (
     <div>
       <Form.Item name="telegramEnabled" valuePropName="checked" label="Активовано">
         <Switch />
       </Form.Item>
-      <Form.Item name="telegramGroupEnabled" valuePropName="checked" label="Спільна група">
-        <Switch />
-      </Form.Item>
-      <Form.Item label={`User ID (${ids.length})`}>
-        <Space.Compact style={{ width: '100%', marginBottom: 8 }}>
-          <input
-            className="ant-input"
-            placeholder="123456789"
-            value={newId}
-            onChange={e => setNewId(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && add()}
-            style={{ flex: 1, padding: '4px 11px', border: '1px solid #d9d9d9', borderRadius: '6px 0 0 6px', outline: 'none', fontSize: 14 }}
-          />
-          <Button icon={<PlusOutlined />} onClick={add}>Додати</Button>
-        </Space.Compact>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {ids.map(id => (
-            <Tag key={id} closable color="blue" onClose={() => update(ids.filter(i => i !== id))} icon={<SendOutlined />}>
-              {id}
-            </Tag>
-          ))}
-          {ids.length === 0 && (
-            <Typography.Text type="secondary" style={{ fontSize: 13 }}>Немає ID</Typography.Text>
-          )}
-        </div>
+      <Form.Item label={`Отримувачі (${ids.length})`} extra="Тут видно адмінів, які під'єднали Telegram: кнопка з літачком угорі сторінки.">
+        <Select
+          mode="multiple"
+          placeholder={connected.length > 0 ? 'Вибрати адмінів' : 'Ще ніхто не під\'єднав Telegram'}
+          style={{ width: '100%' }}
+          value={ids}
+          onChange={update}
+          options={[
+            ...connected.map(a => ({ value: a.telegramId!, label: a.fullName })),
+            ...ids.filter(id => !connected.some(a => a.telegramId === id)).map(id => ({ value: id, label: `${id} (не під'єднано)` })),
+          ]}
+        />
       </Form.Item>
       <Divider style={{ fontSize: 13, color: '#8c8c8c', margin: '16px 0 12px' }}>Шаблон повідомлення</Divider>
-      <Form.Item name="telegramMessage" label="Текст">
-        <Input.TextArea rows={4} placeholder="Наприклад: 📦 Нове замовлення #{{orderNumber}} від {{customerName}}" />
+      <Form.Item name="telegramMessage" label="Текст" extra="Можна залишити порожнім, тоді бот складе текст сам. Жирний: <b>текст</b>.">
+        <Input.TextArea rows={4} placeholder="Наприклад: 📦 Нове замовлення {{orderNumber}} від {{customerName}}" />
       </Form.Item>
     </div>
   )
@@ -304,7 +285,7 @@ function EmailCell({ config }: { config?: NotificationTriggerConfigResponse }) {
 }
 
 function TelegramCell({ config }: { config?: NotificationTriggerConfigResponse }) {
-  const count = (config?.telegramUserIds.length ?? 0) + (config?.telegramGroupEnabled ? 1 : 0)
+  const count = config?.telegramUserIds.length ?? 0
   const active = config?.telegramEnabled && count > 0
   return (
     <Space size={4}>
@@ -364,7 +345,6 @@ export default function NotificationsPage() {
       emailMessage: config?.emailMessage ?? '',
       telegramEnabled: config?.telegramEnabled ?? false,
       telegramUserIds: config?.telegramUserIds ?? [],
-      telegramGroupEnabled: config?.telegramGroupEnabled ?? false,
       telegramMessage: config?.telegramMessage ?? '',
       systemEnabled: config?.systemEnabled ?? false,
       systemAdminIds: config?.systemAdminIds ?? [],
@@ -384,7 +364,7 @@ export default function NotificationsPage() {
       emailMessage: values.emailMessage ?? '',
       telegramEnabled: values.telegramEnabled ?? false,
       telegramUserIds: form.getFieldValue('telegramUserIds') ?? [],
-      telegramGroupEnabled: values.telegramGroupEnabled ?? false,
+      telegramGroupEnabled: false, // the bot writes only to admins, not to groups
       telegramMessage: values.telegramMessage ?? '',
       systemEnabled: values.systemEnabled ?? false,
       systemAdminIds: form.getFieldValue('systemAdminIds') ?? [],
@@ -518,7 +498,7 @@ export default function NotificationsPage() {
             items={[
               { key: 'system', label: 'Система', children: <SystemTab form={form} admins={admins} triggerKey={editing?.triggerType ?? ''} /> },
               { key: 'email', label: 'Email', children: <EmailTab form={form} triggerKey={editing?.triggerType ?? ''} /> },
-              { key: 'telegram', label: 'Telegram', children: <TelegramTab form={form} triggerKey={editing?.triggerType ?? ''} /> },
+              { key: 'telegram', label: 'Telegram', children: <TelegramTab form={form} admins={admins} triggerKey={editing?.triggerType ?? ''} /> },
             ]}
           />
           <MetadataTable triggerType={editing?.triggerType ?? ''} />

@@ -7,7 +7,7 @@ import {
   CreditCardOutlined, CheckCircleOutlined, ToolOutlined, SafetyCertificateOutlined,
   TruckOutlined, ShopOutlined, FileTextOutlined, ExperimentOutlined, FormatPainterOutlined,
   PrinterOutlined, FontSizeOutlined, PictureOutlined, ApartmentOutlined, BellOutlined,
-  PercentageOutlined, GiftOutlined, MenuOutlined, TrophyOutlined, SlidersOutlined, RobotOutlined, LineChartOutlined,
+  PercentageOutlined, GiftOutlined, MenuOutlined, TrophyOutlined, SlidersOutlined, RobotOutlined, LineChartOutlined, SendOutlined,
 } from '@ant-design/icons'
 import { Navigate, useNavigate, useLocation, Outlet } from 'react-router-dom'
 import { observer } from 'mobx-react-lite'
@@ -17,6 +17,7 @@ import { notificationsStore } from '../../stores/NotificationsStore'
 import FloatingChat from '../chat/FloatingChat'
 import SecurityDrawer from '../security/SecurityDrawer'
 import AssistantDrawer from '../security/AssistantDrawer'
+import TelegramDrawer from '../security/TelegramDrawer'
 import NotificationsPopover from '../notifications/NotificationsPopover'
 
 const { Header, Sider, Content } = Layout
@@ -211,6 +212,7 @@ const AdminLayout = observer(() => {
   const [navOpen, setNavOpen] = useState(false)
   const [securityOpen, setSecurityOpen] = useState(false)
   const [assistantOpen, setAssistantOpen] = useState(false)
+  const [telegramOpen, setTelegramOpen] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
@@ -314,6 +316,8 @@ const AdminLayout = observer(() => {
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <NotificationsPopover />
+            <Button icon={<SendOutlined />} type="text" size="small" title="Telegram"
+              aria-label="Telegram" onClick={() => setTelegramOpen(true)} style={{ color: '#8c8c8c' }} />
             <Button icon={<RobotOutlined />} type="text" size="small" title="Claude і ChatGPT"
               aria-label="Claude і ChatGPT" onClick={() => setAssistantOpen(true)} style={{ color: '#8c8c8c' }} />
             <Button icon={<SafetyCertificateOutlined />} type="text" size="small" title="Двофакторний вхід"
@@ -344,6 +348,7 @@ const AdminLayout = observer(() => {
       <FloatingChat />
       <SecurityDrawer open={securityOpen} onClose={() => setSecurityOpen(false)} />
       <AssistantDrawer open={assistantOpen} onClose={() => setAssistantOpen(false)} />
+      <TelegramDrawer open={telegramOpen} onClose={() => setTelegramOpen(false)} />
     </Layout>
   )
 })
