@@ -3,7 +3,7 @@ import { observer } from 'mobx-react-lite'
 import { Table, Button, Checkbox, Input, Popconfirm, Image, Tag, Segmented, Space, message, Tooltip } from 'antd'
 import {
   DeleteOutlined, AppstoreOutlined, EditOutlined, PlusOutlined,
-  DownloadOutlined, UndoOutlined, UploadOutlined,
+  DollarOutlined, DownloadOutlined, UndoOutlined, UploadOutlined,
 } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { productsStore } from '../../stores/ProductsStore'
@@ -163,6 +163,9 @@ const ProductsPage = observer(() => {
           </div>
         </div>
         <Space>
+          <Tooltip title="Змінити одразу багато цін">
+            <Button icon={<DollarOutlined />} onClick={() => navigate('/products/prices')}>Ціни</Button>
+          </Tooltip>
           <Tooltip title="Порожня таблиця Excel для нових товарів">
             <Button icon={<DownloadOutlined />} loading={exporting === 'empty'} onClick={() => handleExport('empty')}>
               Шаблон

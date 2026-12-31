@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Button, Popconfirm, message } from 'antd'
-import { DeleteOutlined, EyeInvisibleOutlined, EyeOutlined, LinkOutlined } from '@ant-design/icons'
+import { DeleteOutlined, DollarOutlined, EyeInvisibleOutlined, EyeOutlined, LinkOutlined } from '@ant-design/icons'
+import { useNavigate } from 'react-router-dom'
 import { setProductVariants } from '../../api/adminProducts'
+import { pricesStore } from '../../stores/PricesStore'
 import { productsStore } from '../../stores/ProductsStore'
 import type { ProductStatus } from '../../constants/productStatus'
 
@@ -21,6 +23,7 @@ interface Props {
 
 /** What can be done at once with the products chosen in the table */
 export default function BulkStatusBar({ ids, total, onChange }: Props) {
+  const navigate = useNavigate()
   const [busy, setBusy] = useState<ProductStatus | 'all' | 'variants' | null>(null)
 
   const run = async (what: typeof busy, action: () => Promise<void>) => {
@@ -78,6 +81,16 @@ export default function BulkStatusBar({ ids, total, onChange }: Props) {
       >
         <Button danger icon={<DeleteOutlined />} loading={busy === 'removed'} disabled={busy !== null}>Видалити</Button>
       </Popconfirm>
+      <Button
+        icon={<DollarOutlined />}
+        disabled={busy !== null}
+        onClick={() => {
+          pricesStore.choose(ids)
+          navigate('/products/prices')
+        }}
+      >
+        Змінити ціни
+      </Button>
       {ids.length > 1 && ids.length <= 200 && (
         <Popconfirm
           title={`Об'єднати вибрані товари (${ids.length}) у варіанти?`}

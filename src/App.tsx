@@ -8,6 +8,7 @@ import OrderBoardPage from './pages/orders/OrderBoardPage'
 import OrderDetailPage from './pages/orders/OrderDetailPage'
 import ProductsPage from './pages/products/ProductsPage'
 import ProductEditPage from './pages/products/ProductEditPage'
+import PricesPage from './pages/products/PricesPage'
 import UsersPage from './pages/users/UsersPage'
 import UserDetailPage from './pages/users/UserDetailPage'
 import SavedDesignsPage from './pages/designs/SavedDesignsPage'
@@ -76,6 +77,7 @@ export default function App() {
             <Route path="orders/board" element={<OrderBoardPage />} />
             <Route path="orders/:id" element={<OrderDetailPage />} />
             <Route path="products" element={<ProductsPage />} />
+            <Route path="products/prices" element={<PricesPage />} />
             <Route path="products/:id" element={<ProductEditPage />} />
             <Route path="users" element={<UsersPage />} />
             <Route path="users/:id" element={<UserDetailPage />} />

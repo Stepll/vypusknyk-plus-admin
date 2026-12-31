@@ -24,6 +24,7 @@ src/
 │   ├── orders.ts              # GET /admin/orders, GET /admin/orders/:id, PATCH status
 │   ├── products.ts            # GET /admin/products, CRUD, uploadImage, deleteImage, setPreview
 │   ├── productImport.ts       # getProductsExcel(empty), importProducts(sheets, addUnknown, save), addProductImageByLink
+│   ├── productPrices.ts       # getProductPrices(), saveProductPrices(items), getPriceChanges()
 │   ├── productCategories.ts   # CRUD /admin/product-categories + subcategories
 │   ├── users.ts               # GET /admin/users, GET /admin/users/:id, PATCH info/verification,
 │   │                          # sendUserActivationEmail, apiFetch → POST send-email
@@ -69,6 +70,7 @@ src/
 ├── stores/
 │   ├── OrdersStore.ts     # MobX — orders list, pagination, status filter
 │   ├── ProductsStore.ts   # MobX — products list, pagination, delete
+│   ├── PricesStore.ts     # MobX — нові ціни до збереження (не губляться при переході на іншу сторінку), фільтр, вибір
 │   ├── UsersStore.ts      # MobX — users list, pagination
 │   ├── AuthStore.ts       # MobX — admin auth (JWT token + role info); getters: isSuperAdmin, allowedPages
 │   ├── WarehouseStore.ts  # MobX — warehouse products, stats, categories, transactions
@@ -133,6 +135,7 @@ src/
     ├── products/
     │   ├── ProductsPage.tsx       # Таблиця продуктів; кнопки: Шаблон / Експорт / Імпорт / Новий продукт
     │   ├── BulkStatusBar.tsx      # Панель над таблицею, коли вибрано товари: зробити активними / приховати / вибрати всі
+    │   ├── PricesPage.tsx         # Масова зміна цін (+ PriceFilters, PriceRuleBar, PriceSaveModal, PriceHistoryDrawer)
     │   ├── VariantsCard.tsx       # Варіанти: інші товари, між якими перемикається покупець
     │   ├── ProductImportModal.tsx # Перегляд змін з Excel перед збереженням, потім фото по одному
     │   ├── AttributesCard.tsx     # Характеристики: рядки «назва: значення» + кнопки з набору категорії
@@ -271,6 +274,7 @@ src/
 /orders/board       → OrderBoardPage
 /orders/:id         → OrderDetailPage
 /products           → ProductsPage
+/products/prices    → PricesPage
 /products/:id       → ProductEditPage
 /users              → UsersPage
 /users/:id          → UserDetailPage
@@ -369,6 +373,9 @@ src/
 | GET    | /api/v1/admin/products                                | Всі продукти (фільтр hidden, пошук search)|
 | PUT    | /api/v1/admin/products/{id}/variants                  | Група варіантів (productIds)             |
 | PATCH  | /api/v1/admin/products/status                         | Статус багатьох товарів (ids, isDeleted) |
+| GET    | /api/v1/admin/products/prices                         | Усі товари для сторінки цін              |
+| PATCH  | /api/v1/admin/products/prices                         | Зберегти нові ціни (items: id, was, price)|
+| GET    | /api/v1/admin/products/prices/changes                 | Останні масові зміни цін                 |
 | GET    | /api/v1/admin/products/{id}                           | Деталі + images[]                        |
 | POST   | /api/v1/admin/products                                | Створити продукт                         |
 | PUT    | /api/v1/admin/products/{id}                           | Оновити продукт                          |
@@ -796,6 +803,8 @@ src/
 **Перехід між товарами** (`ProductNeighbors`, стрілки біля ID на сторінці товару): сусідні за ID товари з фільтром і пошуком, вибраними в списку. Незбережені зміни пропонує зберегти. Нове поле поза `Form` на цій сторінці має викликати `setChanged(true)`.
 
 **Масова зміна статусу товарів** (`BulkStatusBar`): вибір зберігається між сторінками, скидається зі зміною фільтра за статусом і після дії. «Вибрати всі» бере всі товари за фільтром. Клас `bulk-bar` у `phone.css` тримає панель на екрані під час прокрутки.
+
+**Масова зміна цін** (`/products/prices`, кнопка «Ціни» в товарах або «Змінити ціни» для вибраних): фільтр → правило → нові ціни в таблиці → перевірка → збереження. Рахує браузер (`utils/prices.ts`: `countPrice`, `findProducts`), сервер лише перевіряє. Правило діє на відмічені рядки, а без відмічених на всі знайдені. Рахується від ціни на сайті, тому повторне правило замінює попереднє, а прапорець «від уже нової ціни» додає до нього. Округлення ніколи не робить ціну нижчою при піднятті й вищою при зниженні. «Повернути старі ціни» кладе їх у таблицю, а не зберігає одразу; товари, чию ціну потім ще змінювали, пропускає. Перед збереженням попереджає про зміни від 30 % і про стрічки, що втрачають або отримують гуртову ціну (вона є лише в стрічок рівно за ціною іменної). Іменні й гуртові ціни тут не міняються, вони в «Ціни на стрічки».
 
 **Превʼю в каталозі** (`PreviewEditor`, `PreviewCard`, `constants/previewShape.ts`): на сторінці товару кнопка «Налаштувати превʼю» вибирає форму (стандартна 3:2 або широка 5:1 на весь рядок, для стрічок) і частину головного фото. Зберігається одразу (`PUT /admin/products/{id}/preview`), зона в частках фото від 0 до 1. Пропорції ті самі, що в `ProductPicture.css` магазину: міняти в обох місцях, вибрані раніше зони після цього треба вибрати знову. Інше головне фото скидає зону, форма лишається.
 
