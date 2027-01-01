@@ -56,6 +56,7 @@ export const AUDIT_ENTITY_TYPES: Record<string, string> = {
   PromoCode: 'Промокод',
   UserTask: 'Завдання',
   OrderPayment: 'Оплата замовлення',
+  AdCampaign: 'Реклама',
 };
 
 export const AUDIT_ACTIONS: Record<string, string> = {
@@ -75,6 +76,16 @@ export const AUDIT_FIELD_NAMES: Record<string, string> = {
   PreviewWide: 'Широке превʼю',
   PreviewCrop: 'Зона фото в каталозі',
   Sku: 'Артикул',
+  DailyBudget: 'Бюджет на день, грн',
+  MonthlyLimit: 'Місячний ліміт, грн',
+  MaxCpc: 'Найбільша ціна за натискання, грн',
+  AdState: 'Стан реклами',
+  AdUrl: 'Сторінка сайту',
+  Keywords: 'Ключові слова',
+  NegativeKeywords: 'Слова-винятки',
+  Headlines: 'Заголовки',
+  Descriptions: 'Описи',
+  Regions: 'Області (коди Google)',
   Availability: 'Наявність',
   VariantGroup: 'Група варіантів',
   WeightGrams: 'Вага, г',

@@ -24,6 +24,7 @@ const PAGE_GROUPS = [
       { key: 'deliveries', label: 'Поставки' },
       { key: 'chats', label: 'Чати' },
       { key: 'history', label: 'Історія змін' },
+      { key: 'ads', label: 'Реклама (витрачає гроші)' },
     ],
   },
   {

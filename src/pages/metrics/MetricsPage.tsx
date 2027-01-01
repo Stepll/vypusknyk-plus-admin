@@ -3,14 +3,14 @@ import type { ReactNode } from 'react'
 import { Alert, Button, Card, Col, DatePicker, Row, Segmented, Spin, Statistic, Table, Tag } from 'antd'
 import { LineChartOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
-import type { Dayjs } from 'dayjs'
 import { AI_CHANNELS, getMetrics, VISIT_CHANNELS } from '../../api/metrics'
 import type { MetricsChannel, MetricsResponse, MetricsTool } from '../../api/metrics'
 import { ORDER_SOURCES } from '../../api/orders'
+import { presets } from '../../utils/periods'
+import type { Period } from '../../utils/periods'
 
 const DAY = 'YYYY-MM-DD'
 const SHOWN_DAY = 'DD.MM.YYYY'
-type Period = [Dayjs, Dayjs]
 
 const TOOLS: Record<string, string> = {
   catalog: 'Каталог товарів',
@@ -29,18 +29,6 @@ const TOOLS: Record<string, string> = {
   product_fields: 'Категорії й характеристики товарів',
   preview_products: 'Перевірка товарів',
   save_products: 'Збереження товарів',
-}
-
-/** Orders come from February to the end of May; from June on the next season is the one to look at */
-function presets(): Record<string, Period> {
-  const today = dayjs()
-  const year = today.year() + (today.month() > 4 ? 1 : 0)
-  return {
-    '7 днів': [today.subtract(6, 'day'), today],
-    '30 днів': [today.subtract(29, 'day'), today],
-    'Рік': [today.subtract(1, 'year').add(1, 'day'), today],
-    [`Сезон ${year}`]: [dayjs(`${year}-02-01`), dayjs(`${year}-05-31`)],
-  }
 }
 
 const number = (n: number) => n.toLocaleString('uk-UA')
