@@ -8,6 +8,7 @@ import { sizeText } from '../../components/chat/chatFiles'
 import CorelButton from '../../components/corel/CorelButton'
 import CorelPicture from '../../components/corel/CorelPicture'
 import { plural } from '../../utils/plural'
+import CorelGuide from './CorelGuide'
 
 const title = (text: string) => <span style={{ fontSize: 14, fontWeight: 600 }}>{text}</span>
 
@@ -85,6 +86,8 @@ export default function CorelTemplatesPage() {
         </div>
         {files.length > 0 && upload}
       </div>
+
+      <CorelGuide open={files.length === 0} />
 
       {files.length === 0 ? (
         <Card style={{ borderRadius: 12 }}>

@@ -145,6 +145,7 @@ src/
     │   └── ProductEditPage.tsx
     ├── corel/
     │   ├── CorelTemplatesPage.tsx # Файли .cdr і картки шаблонів
+    │   ├── CorelGuide.tsx         # Інструкція на цій сторінці: як намалювати шаблон і додати його
     │   ├── CorelFilePage.tsx      # Один файл: обвести стрічку рамкою, ?template=ID відкриває шаблон
     │   ├── CorelSheet.tsx         # Аркуш: масштаб, рамка, вибір об'єктів
     │   └── CorelTemplateForm.tsx  # Назва, написи для імені/класу/школи, товари
