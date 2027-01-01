@@ -7,14 +7,14 @@ import {
   PictureOutlined, PlusOutlined, EditOutlined, DeleteOutlined,
   UploadOutlined, DownloadOutlined, InfoCircleOutlined,
 } from '@ant-design/icons'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   getRibbonEmblems, createRibbonEmblem, updateRibbonEmblem, deleteRibbonEmblem, uploadRibbonEmblemSvg,
 } from '../../../api/ribbonEmblems'
 import type { RibbonEmblemResponse, SaveRibbonEmblemRequest } from '../../../api/types'
 
 const EMPTY: SaveRibbonEmblemRequest = {
-  name: '', slug: '', isActive: true, sortOrder: 0,
+  name: '', slug: '', isActive: true, position: null,
 }
 
 const SVG_TOOLTIP = (
@@ -23,11 +23,16 @@ const SVG_TOOLTIP = (
       SVG файл повинен використовувати <code>fill="currentColor"</code> —
       тоді емблема автоматично приймає колір напису стрічки.
     </p>
+    <p style={{ margin: '0 0 6px' }}>
+      У файл Corel потрапляють лише залиті фігури. Лінії спершу перетворіть на криві.
+    </p>
     <p style={{ margin: 0 }}>
       <strong>Figma:</strong> виділи форму → Fill → <code>currentColor</code> → Export SVG.
     </p>
   </div>
 )
+
+const inOrder = (list: RibbonEmblemResponse[]) => [...list].sort((a, b) => a.position - b.position || a.id - b.id)
 
 function SvgPreviewBox({ url }: { url: string | null }) {
   return (
@@ -96,12 +101,13 @@ export default function EmblemsPage() {
     try {
       if (editing) {
         const updated = await updateRibbonEmblem(editing.id, vals)
-        setEmblems(es => es.map(e => e.id === updated.id ? updated : e))
+        setEmblems(es => inOrder(es.map(e => e.id === updated.id ? updated : e)))
         setEditing(updated)
       } else {
         const created = await createRibbonEmblem(vals)
-        setEmblems(es => [...es, created])
+        setEmblems(es => inOrder([...es, created]))
         setEditing(created)
+        form.setFieldsValue(created)
       }
       message.success('Збережено')
     } catch {
@@ -270,14 +276,25 @@ export default function EmblemsPage() {
             <Input placeholder="bell" />
           </Form.Item>
 
-          <Form.Item name="sortOrder" label="Порядок сортування">
-            <InputNumber min={0} style={{ width: '100%' }} />
+          <Form.Item
+            name="position"
+            label="Місце у списку"
+            extra="Менше число стоїть раніше. Якщо не вказати, нова емблема стане останньою"
+          >
+            <InputNumber min={0} precision={0} style={{ width: '100%' }} />
           </Form.Item>
 
           <Form.Item name="isActive" label="Активний" valuePropName="checked">
             <Switch />
           </Form.Item>
         </Form>
+
+        {!editing && (
+          <p style={{ color: '#8c8c8c', fontSize: 13 }}>
+            Файл SVG можна додати після збереження. Якщо емблема не підходить для 3Д-друку, додайте її до правила
+            на сторінці <Link to="/settings/constructor/rules">«Правила»</Link>.
+          </p>
+        )}
 
         {editing && (
           <>

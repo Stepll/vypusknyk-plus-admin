@@ -15,7 +15,8 @@ import { getDashboard, getDashboardStats, getDashboardChart, getDashboardDistrib
 import type { SalesCategoryPeriod } from '../../api/dashboard'
 import type { DashboardPeriod, DashboardStatMetric, DashboardChartPeriod, DashboardDistributionItem, DashboardTopPeriod, DashboardTopMetric, DashboardTopItemsResponse, DashboardLowStockResponse, DashboardDesignsBlock, DesignsPeriod, SalesByCategoryResponse, SalesProductEntry } from '../../api/types'
 import type { DashboardResponse } from '../../api/types'
-import { RIBBON_COLORS, EMBLEMS, FONTS, MATERIALS } from '../../constants/ribbonRules'
+import { RIBBON_COLORS, FONTS, MATERIALS } from '../../constants/ribbonRules'
+import { useRibbonEmblems } from '../../hooks/useRibbonEmblems'
 
 const PERIOD_OPTIONS = [
   { label: 'День', value: 'day' },
@@ -443,6 +444,7 @@ const DESIGNS_PERIOD_LABEL: Record<string, string> = {
 function DesignsBlock() {
   const [period, setPeriod] = useState<DesignsPeriod>('week')
   const [data, setData] = useState<DashboardDesignsBlock | null>(null)
+  const { emblemName } = useRibbonEmblems()
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -450,7 +452,6 @@ function DesignsBlock() {
     getDashboardDesigns(period).then(setData).finally(() => setLoading(false))
   }, [period])
 
-  const emblemLabel = (key: string) => EMBLEMS.find(e => e.key === Number(key))?.label ?? `Емблема ${key}`
   const colorLabel = (key: string) => RIBBON_COLORS.find(c => c.value === key)?.label ?? key
   const colorHex = (key: string) => RIBBON_COLORS.find(c => c.value === key)?.hex ?? '#8c8c8c'
   const fontLabel = (key: string) => FONTS.find(f => f.value === key)?.label ?? key
@@ -499,7 +500,7 @@ function DesignsBlock() {
                 : data.topEmblems.map((item, i) => (
                   <div key={item.key} style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
                     <span style={{ fontSize: 11, color: '#d1d5db', width: 14, flexShrink: 0 }}>{i + 1}</span>
-                    <span style={{ flex: 1, fontSize: 13, color: '#374151', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{emblemLabel(item.key)}</span>
+                    <span style={{ flex: 1, fontSize: 13, color: '#374151', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{emblemName(Number(item.key))}</span>
                     <span style={{ fontSize: 13, fontWeight: 700, color: '#111827' }}>{item.count}</span>
                   </div>
                 ))}

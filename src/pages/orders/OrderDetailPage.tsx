@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams, useLocation, useNavigate } from 'react-router-dom'
 import {
   Alert, Button, Card, Col, Row, Select, Tag, Spin, message, Descriptions,
@@ -18,6 +18,8 @@ import WaybillCard from './WaybillCard'
 import { getOrderStatuses } from '../../api/orderStatuses'
 import type { AdminOrder, AdminOrderItem, BadgeCustomization, CertificateCustomization, NamesData, RibbonCustomization, OrderStatusResponse } from '../../api/types'
 import { PRODUCT_COLORS } from '../../constants/productColors'
+import { FONTS, MATERIALS, PRINT_TYPES } from '../../constants/ribbonRules'
+import { useRibbonEmblems } from '../../hooks/useRibbonEmblems'
 import { authStore } from '../../stores/AuthStore'
 
 const EMAIL_LABELS: Record<string, string> = {
@@ -34,31 +36,36 @@ const DELIVERY_LABELS: Record<string, string> = {
   'pickup':      'Самовивіз',
 }
 
-const PRINT_LABELS: Record<string, string> = {
-  gold:   'Золото', silver: 'Срібло', black: 'Чорний', color: 'Кольоровий',
-}
-const MATERIAL_LABELS: Record<string, string> = {
-  satin: 'Атлас', velvet: 'Оксамит', rep: 'Реп',
-}
+const TEXT_COLORS: Record<string, string> = { white: 'Білий', black: 'Чорний', gold: 'Золотий', yellow: 'Жовтий' }
+
+const labelOf = (list: { value: string; label: string }[], value: string) => list.find(x => x.value === value)?.label ?? value
 
 function RibbonDetails({ rc }: { rc: RibbonCustomization }) {
+  const { emblems, emblemName } = useRibbonEmblems()
+  const picture = emblems.find(e => e.sortOrder === rc.emblemKey)?.svgUrlLeft
   const rows = [
     rc.designName   && ['Дизайн',           rc.designName],
     rc.mainText     && ['Основний текст',    rc.mainText],
     rc.school       && ['Школа',             rc.school],
     rc.color        && ['Колір',             PRODUCT_COLORS[rc.color] ?? rc.color],
-    rc.material     && ['Матеріал',          MATERIAL_LABELS[rc.material] ?? rc.material],
-    rc.printType    && ['Тип друку',         PRINT_LABELS[rc.printType] ?? rc.printType],
-    rc.textColor    && ['Колір тексту',      rc.textColor],
-    rc.extraTextColor && ['Доп. колір',      rc.extraTextColor],
-    rc.font         && ['Шрифт',             rc.font],
+    rc.material     && ['Матеріал',          labelOf(MATERIALS, rc.material)],
+    rc.printType    && ['Тип друку',         labelOf(PRINT_TYPES, rc.printType)],
+    rc.textColor    && ['Колір тексту',      TEXT_COLORS[rc.textColor] ?? rc.textColor],
+    rc.extraTextColor && ['Колір імені, класу і школи', TEXT_COLORS[rc.extraTextColor] ?? rc.extraTextColor],
+    rc.font         && ['Шрифт',             labelOf(FONTS, rc.font)],
+    emblems.length > 0 && ['Емблема', (
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+        {emblemName(rc.emblemKey)}
+        {picture && <img src={picture} alt="" style={{ width: 32, height: 32, objectFit: 'contain' }} />}
+      </span>
+    )],
     rc.comment      && ['Коментар',          rc.comment],
-  ].filter(Boolean) as [string, string][]
+  ].filter(Boolean) as [string, ReactNode][]
 
   return <DetailRows rows={rows} />
 }
 
-function DetailRows({ rows }: { rows: [string, string | undefined][] }) {
+function DetailRows({ rows }: { rows: [string, ReactNode][] }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 16px', padding: '10px 0 4px' }}>
       {rows.filter(([, value]) => value).map(([label, value]) => (

@@ -12,6 +12,7 @@ import type {
   BadgeTextColorResponse, BadgeFontResponse,
 } from '../../api/types'
 import RibbonEditorPreview from '../../components/RibbonEditorPreview'
+import { useRibbonEmblems } from '../../hooks/useRibbonEmblems'
 import BadgeStaticPreview from '../../components/BadgeStaticPreview'
 import type { RibbonColor, TextColor, ExtraTextColor, Font } from '../../constants/ribbonRules'
 
@@ -37,6 +38,7 @@ export default function SavedDesignsPage() {
   const [certLoading, setCertLoading] = useState(false)
 
   const [search, setSearch] = useState('')
+  const { emblems } = useRibbonEmblems()
 
   const [textColors, setTextColors] = useState<BadgeTextColorResponse[]>([])
   const [fonts, setFonts] = useState<BadgeFontResponse[]>([])
@@ -137,6 +139,7 @@ export default function SavedDesignsPage() {
             extraTextColor={row.state.extraTextColor as ExtraTextColor}
             font={row.state.font as Font}
             emblemKey={row.state.emblemKey}
+            emblems={emblems}
           />
         </div>
       ),

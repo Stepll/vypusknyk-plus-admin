@@ -245,6 +245,7 @@ src/
             ├── FontsPage.tsx        # ID колонка; підтримка ?openId=X
             ├── PrintTypesPage.tsx   # CRUD типів друку (ID колонка; підтримка ?openId=X)
             ├── EmblemsPage.tsx      # CRUD емблем + окремий SVG upload ліва/права (ID колонка; підтримка ?openId=X)
+            │                        # «Місце у списку» = position; sortOrder це номер у замовленнях, його дає сервер
             │                        # Превью на білому фоні (56×56), upload тільки в drawer
             │                        # handleUpload(side, file) → uploadRibbonEmblemSvg(id, side, file)
             ├── RulesPage.tsx        # Scratch-подібний UI для правил конструктора
@@ -720,8 +721,8 @@ src/
 - `SaveRibbonPrintTypeRequest` — name, slug, priceModifier, isActive, sortOrder
 
 **Ribbon Emblems (конструктор):**
-- `RibbonEmblemResponse` — id, name, slug, svgUrlLeft (MinIO URL або null), svgUrlRight (MinIO URL або null), isActive, sortOrder
-- `SaveRibbonEmblemRequest` — name, slug, isActive, sortOrder
+- `RibbonEmblemResponse` — id, name, slug, svgUrlLeft (MinIO URL або null), svgUrlRight (MinIO URL або null), isActive, sortOrder (номер, не змінюється), position (місце у списку)
+- `SaveRibbonEmblemRequest` — name, slug, isActive, position?
 - SVG зберігається в MinIO: `emblems/{id}-left.svg` / `emblems/{id}-right.svg`
 - Завантаження через `uploadRibbonEmblemSvg(id, 'left' | 'right', File)` — FormData multipart
 
@@ -864,6 +865,8 @@ src/
 **Файли в чаті**: скріпка, вставка з буфера або перетягування в розмову, до 10 файлів по 10 МБ. Файли віддає лише API з токеном, тому `ChatFile` завантажує їх запитом і показує через `blob:`, а не посиланням; фото вантажаться, коли їх видно. Те, що покупець надіслав у Telegram-боті, теж видно тут.
 
 **Завдання**: коли покупець виконав завдання, бекенд сам надсилає йому лист і повідомлення в Telegram про знижку. Окремих налаштувань для цього немає.
+
+**Емблеми в замовленнях і дизайнах**: `hooks/useRibbonEmblems.ts` дає список разом із прихованими й назву за номером (`emblemKey` = `sortOrder`). Сталого списку емблем у коді немає.
 
 **SVG-емблеми**: перед вставкою на сторінку проходять через `utils/cleanSvg.ts`.
 

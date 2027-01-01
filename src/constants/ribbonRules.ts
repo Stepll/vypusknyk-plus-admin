@@ -55,12 +55,3 @@ export const MATERIALS: { value: string; label: string }[] = [
   { value: 'silk',  label: 'Шовк' },
   { value: 'satin', label: 'Сатин' },
 ]
-
-export const EMBLEMS: { key: number; label: string }[] = [
-  { key: 0, label: 'Дзвіночок' },
-  { key: 1, label: 'Зірка' },
-  { key: 2, label: 'Диплом' },
-  { key: 3, label: 'Серце' },
-  { key: 4, label: 'Факел' },
-  { key: 5, label: 'Зірка 3Д' },
-]

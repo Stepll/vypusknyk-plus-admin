@@ -12,8 +12,8 @@ import {
   PRINT_TYPES,
   MATERIALS,
   FONTS,
-  EMBLEMS,
 } from '../../constants/ribbonRules'
+import { useRibbonEmblems } from '../../hooks/useRibbonEmblems'
 import type { RibbonColor, TextColor, ExtraTextColor, Font } from '../../constants/ribbonRules'
 
 function labelOf(list: { value: string; label: string }[], val: string) {
@@ -29,6 +29,7 @@ export default function DesignDetailPage() {
   const [design, setDesign] = useState<AdminSavedDesignDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
+  const { emblems, emblemName } = useRibbonEmblems()
 
   useEffect(() => {
     if (!id) return
@@ -106,6 +107,7 @@ export default function DesignDetailPage() {
           extraTextColor={state.extraTextColor as ExtraTextColor}
           font={state.font as Font}
           emblemKey={state.emblemKey}
+          emblems={emblems}
         />
       </Card>
 
@@ -150,9 +152,7 @@ export default function DesignDetailPage() {
           <Descriptions.Item label="Шрифт">{labelOf(FONTS, state.font)}</Descriptions.Item>
           <Descriptions.Item label="Колір тексту">{TEXT_COLOR_LABELS[state.textColor] ?? state.textColor}</Descriptions.Item>
           <Descriptions.Item label="Колір доп. тексту">{EXTRA_COLOR_LABELS[state.extraTextColor] ?? state.extraTextColor}</Descriptions.Item>
-          <Descriptions.Item label="Емблема">
-            {EMBLEMS.find(e => e.key === state.emblemKey)?.label ?? `#${state.emblemKey}`}
-          </Descriptions.Item>
+          <Descriptions.Item label="Емблема">{emblemName(state.emblemKey)}</Descriptions.Item>
           {state.comment && (
             <Descriptions.Item label="Коментар" span={2}>{state.comment}</Descriptions.Item>
           )}

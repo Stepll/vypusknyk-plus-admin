@@ -1106,14 +1106,18 @@ export interface RibbonEmblemResponse {
   svgUrlLeft: string | null
   svgUrlRight: string | null
   isActive: boolean
+  /** Number of the emblem in orders and designs, never changes */
   sortOrder: number
+  /** Place in the list of the constructor */
+  position: number
 }
 
 export interface SaveRibbonEmblemRequest {
   name: string
   slug: string
   isActive: boolean
-  sortOrder: number
+  /** Without it a new emblem goes to the end */
+  position?: number | null
 }
 
 export interface RibbonPrintTypeResponse {

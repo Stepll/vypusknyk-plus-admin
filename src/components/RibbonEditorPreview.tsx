@@ -132,7 +132,8 @@ function EmblemShape({ k, color, opacity = 0.92 }: { k: number; color: string; o
       </g>
     )
     case 5: return <path d="M24 3 L28 15H41L31 23L35 36L24 28L13 36L17 23L7 15H20Z" {...p} />
-    default: return <path d="M24 3 L28 15H41L31 23L35 36L24 28L13 36L17 23L7 15H20Z" {...p} />
+    // Its file is still loading
+    default: return null
   }
 }
 
