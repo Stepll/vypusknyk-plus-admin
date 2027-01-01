@@ -140,7 +140,7 @@ export default function FontsPage() {
       dataIndex: 'importUrl',
       key: 'importUrl',
       render: (v: string | null) => v
-        ? <Tag color="blue" style={{ fontSize: 11 }}>Google Fonts</Tag>
+        ? <Tag color="blue" style={{ fontSize: 11 }}>{v.includes('fonts.googleapis.com') ? 'Google Fonts' : 'Файл магазину'}</Tag>
         : <span style={{ color: '#d9d9d9' }}>Системний</span>,
     },
     {
