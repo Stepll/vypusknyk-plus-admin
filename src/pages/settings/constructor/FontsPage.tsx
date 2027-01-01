@@ -7,6 +7,7 @@ import { FontSizeOutlined, PlusOutlined, EditOutlined, DeleteOutlined, InfoCircl
 import { useSearchParams } from 'react-router-dom'
 import { getRibbonFonts, createRibbonFont, updateRibbonFont, deleteRibbonFont } from '../../../api/ribbonFonts'
 import type { RibbonFontResponse, SaveRibbonFontRequest } from '../../../api/types'
+import { loadFonts } from '../../../utils/loadFonts'
 
 const EMPTY: SaveRibbonFontRequest = {
   name: '', slug: '', fontFamily: '', importUrl: null, isActive: true, sortOrder: 0,
@@ -44,6 +45,7 @@ export default function FontsPage() {
     setLoading(true)
     try {
       const data = await getRibbonFonts()
+      loadFonts(data)
       setFonts(data)
       if (initialOpenId.current) {
         const item = data.find(i => i.id === Number(initialOpenId.current))
@@ -122,7 +124,7 @@ export default function FontsPage() {
       key: 'name',
       render: (_: unknown, f: RibbonFontResponse) => (
         <Space>
-          <span style={{ fontFamily: f.fontFamily, fontSize: 15 }}>{f.name}</span>
+          <span style={{ fontFamily: f.fontFamily, fontSize: 18, fontStyle: 'italic', fontSynthesis: 'none' }}>{f.name}</span>
           <Tag color="purple" style={{ fontSize: 11 }}>{f.slug}</Tag>
         </Space>
       ),

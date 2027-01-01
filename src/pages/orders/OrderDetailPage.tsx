@@ -18,8 +18,9 @@ import WaybillCard from './WaybillCard'
 import { getOrderStatuses } from '../../api/orderStatuses'
 import type { AdminOrder, AdminOrderItem, BadgeCustomization, CertificateCustomization, NamesData, RibbonCustomization, OrderStatusResponse } from '../../api/types'
 import { PRODUCT_COLORS } from '../../constants/productColors'
-import { FONTS, MATERIALS, PRINT_TYPES } from '../../constants/ribbonRules'
+import { MATERIALS, PRINT_TYPES } from '../../constants/ribbonRules'
 import { useRibbonEmblems } from '../../hooks/useRibbonEmblems'
+import { useRibbonFonts } from '../../hooks/useRibbonFonts'
 import { authStore } from '../../stores/AuthStore'
 
 const EMAIL_LABELS: Record<string, string> = {
@@ -42,6 +43,7 @@ const labelOf = (list: { value: string; label: string }[], value: string) => lis
 
 function RibbonDetails({ rc }: { rc: RibbonCustomization }) {
   const { emblems, emblemName } = useRibbonEmblems()
+  const { fontName } = useRibbonFonts()
   const picture = emblems.find(e => e.sortOrder === rc.emblemKey)?.svgUrlLeft
   const rows = [
     rc.designName   && ['Дизайн',           rc.designName],
@@ -52,7 +54,7 @@ function RibbonDetails({ rc }: { rc: RibbonCustomization }) {
     rc.printType    && ['Тип друку',         labelOf(PRINT_TYPES, rc.printType)],
     rc.textColor    && ['Колір тексту',      TEXT_COLORS[rc.textColor] ?? rc.textColor],
     rc.extraTextColor && ['Колір імені, класу і школи', TEXT_COLORS[rc.extraTextColor] ?? rc.extraTextColor],
-    rc.font         && ['Шрифт',             labelOf(FONTS, rc.font)],
+    rc.font         && ['Шрифт',             fontName(rc.font)],
     emblems.length > 0 && ['Емблема', (
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
         {emblemName(rc.emblemKey)}

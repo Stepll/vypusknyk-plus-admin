@@ -5,6 +5,8 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  /* A font without bold or slanting letters is printed as it is */
+  font-synthesis: none;
 }
 
 .ribbon-editor-wrap svg {

@@ -11,9 +11,9 @@ import {
   RIBBON_COLORS,
   PRINT_TYPES,
   MATERIALS,
-  FONTS,
 } from '../../constants/ribbonRules'
 import { useRibbonEmblems } from '../../hooks/useRibbonEmblems'
+import { useRibbonFonts } from '../../hooks/useRibbonFonts'
 import type { RibbonColor, TextColor, ExtraTextColor, Font } from '../../constants/ribbonRules'
 
 function labelOf(list: { value: string; label: string }[], val: string) {
@@ -30,6 +30,7 @@ export default function DesignDetailPage() {
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
   const { emblems, emblemName } = useRibbonEmblems()
+  const { fontName, fontFamily } = useRibbonFonts()
 
   useEffect(() => {
     if (!id) return
@@ -106,6 +107,7 @@ export default function DesignDetailPage() {
           textColor={state.textColor as TextColor}
           extraTextColor={state.extraTextColor as ExtraTextColor}
           font={state.font as Font}
+          fontFamily={fontFamily(state.font)}
           emblemKey={state.emblemKey}
           emblems={emblems}
         />
@@ -149,7 +151,7 @@ export default function DesignDetailPage() {
           <Descriptions.Item label="Тип друку">
             <Tag>{labelOf(PRINT_TYPES, state.printType)}</Tag>
           </Descriptions.Item>
-          <Descriptions.Item label="Шрифт">{labelOf(FONTS, state.font)}</Descriptions.Item>
+          <Descriptions.Item label="Шрифт">{fontName(state.font)}</Descriptions.Item>
           <Descriptions.Item label="Колір тексту">{TEXT_COLOR_LABELS[state.textColor] ?? state.textColor}</Descriptions.Item>
           <Descriptions.Item label="Колір доп. тексту">{EXTRA_COLOR_LABELS[state.extraTextColor] ?? state.extraTextColor}</Descriptions.Item>
           <Descriptions.Item label="Емблема">{emblemName(state.emblemKey)}</Descriptions.Item>

@@ -207,7 +207,12 @@ export default function RibbonEditorPreview({
     if (mainTextRef.current) setMeasuredW(mainTextRef.current.getBBox().width)
   }, [])
 
-  useEffect(() => { measure() }, [mainText, font, measure])
+  useEffect(() => {
+    measure()
+    // A web font may arrive after the first draw
+    document.fonts.addEventListener('loadingdone', measure)
+    return () => document.fonts.removeEventListener('loadingdone', measure)
+  }, [mainText, fontFamilyProp, font, measure])
 
   const ribbonHex  = getRibbonHex(color)
   const shadowHex  = darkenHex(ribbonHex, 18)
