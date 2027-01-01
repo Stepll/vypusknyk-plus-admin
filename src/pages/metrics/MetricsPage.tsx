@@ -6,6 +6,7 @@ import dayjs from 'dayjs'
 import { AI_CHANNELS, getMetrics, VISIT_CHANNELS } from '../../api/metrics'
 import type { MetricsChannel, MetricsResponse, MetricsTool } from '../../api/metrics'
 import { ORDER_SOURCES } from '../../api/orders'
+import GoogleSearchCard from './GoogleSearchCard'
 import { presets } from '../../utils/periods'
 import type { Period } from '../../utils/periods'
 
@@ -211,6 +212,7 @@ export default function MetricsPage() {
       )}
       {!data && loading && <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}><Spin size="large" /></div>}
       {data && <Spin spinning={loading}><Metrics data={data} /></Spin>}
+      <GoogleSearchCard from={from} to={to} />
     </div>
   )
 }

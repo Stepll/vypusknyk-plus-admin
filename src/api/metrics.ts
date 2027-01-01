@@ -49,6 +49,26 @@ export interface MetricsResponse {
   names: { lists: number; listsWithProblems: number; problems: number }
 }
 
+export interface GoogleSearchRow {
+  /** The search or the address of the page */
+  text: string
+  /** Name of the product when it is a product page */
+  product?: string
+  clicks: number
+  impressions: number
+  /** Average place in the results, 1 is the top */
+  position: number
+}
+
+export interface GoogleSearchResponse {
+  total: GoogleSearchRow
+  queries: GoogleSearchRow[]
+  pages: GoogleSearchRow[]
+}
+
+export const getGoogleSearch = (from: string, to: string) =>
+  apiFetch<GoogleSearchResponse>(`/api/v1/admin/dashboard/search?from=${from}&to=${to}`)
+
 /** Both days included, YYYY-MM-DD in Kyiv */
 export function getMetrics(from: string, to: string): Promise<MetricsResponse> {
   return apiFetch(`/api/v1/admin/dashboard/metrics?from=${from}&to=${to}`)
