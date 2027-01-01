@@ -30,6 +30,8 @@ export const ENTITY_ROUTE: Record<string, (id: number) => string> = {
   ConstructorForcedText: (id) => `/settings/constructor/rules?openForcedId=${id}`,
   Promotion: (id) => `/settings/promotions/${id}`,
   PromoCode: (id) => `/settings/promo-codes/${id}`,
+  CorelFile: (id) => `/products/corel/${id}`,
+  CorelTemplate: () => '/products/corel',
   // 0 is the monthly limit
   AdCampaign: (id) => id ? `/ads/${id}` : '/ads',
   UserTask: (id) => `/settings/tasks/${id}`,

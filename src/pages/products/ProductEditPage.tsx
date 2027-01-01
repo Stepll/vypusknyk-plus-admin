@@ -18,6 +18,7 @@ import { PRODUCT_COLORS } from '../../constants/productColors'
 import { PRODUCT_AVAILABILITY } from '../../constants/productAvailability'
 import { PRODUCT_STATUS, flagsOf, statusOf } from '../../constants/productStatus'
 import AttributesCard from './AttributesCard'
+import CorelCard from './CorelCard'
 import PreviewCard from './PreviewCard'
 import PreviewEditor from './PreviewEditor'
 import ProductNeighbors from './ProductNeighbors'
@@ -53,6 +54,7 @@ export default function ProductEditPage() {
   const [attributeSets, setAttributeSets] = useState<ProductAttributeSet[]>([])
   const [variants, setVariants] = useState<ProductVariant[]>([])
   const [savedId, setSavedId] = useState<number | null>(null)
+  const [corel, setCorel] = useState<{ plain: number | null; named: number | null }>({ plain: null, named: null })
   const [categories, setCategories] = useState<ProductCategoryResponse[]>([])
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
 
@@ -95,6 +97,7 @@ export default function ProductEditPage() {
           },
         })
         setVariants(p.variants)
+        setCorel({ plain: p.corelTemplateId ?? null, named: p.corelNamedTemplateId ?? null })
         setSelectedCategoryId(p.categoryId)
         setTags(p.tags)
         setAttributes(p.attributes)
@@ -109,6 +112,7 @@ export default function ProductEditPage() {
     return () => { left = true }
   }, [id, isNew, form, navigate])
 
+  const isRibbon = categories.find(c => c.id === selectedCategoryId)?.name === 'Стрічки'
   const subcategoryOptions = categories
     .find(c => c.id === selectedCategoryId)
     ?.subcategories.map(s => ({ value: s.id, label: s.name })) ?? []
@@ -402,6 +406,10 @@ export default function ProductEditPage() {
               variants={variants}
               onSaved={product => setVariants(product.variants)}
             />
+
+            {savedId !== null && (isRibbon || corel.plain !== null || corel.named !== null) && (
+              <CorelCard key={`corel-${savedId}`} productId={savedId} saved={corel} />
+            )}
 
             <Card style={{ borderRadius: 12, marginBottom: 16 }} title={cardTitle('Доставка')}>
               <p style={{ color: '#8c8c8c', fontSize: 13, margin: '0 0 12px' }}>

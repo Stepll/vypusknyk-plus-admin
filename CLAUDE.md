@@ -25,6 +25,7 @@ src/
 │   ├── products.ts            # GET /admin/products, CRUD, uploadImage, deleteImage, setPreview
 │   ├── productImport.ts       # getProductsExcel(empty), importProducts(sheets, addUnknown, save), addProductImageByLink
 │   ├── productPrices.ts       # getProductPrices(), saveProductPrices(items), getPriceChanges()
+│   ├── corel.ts               # Файли CorelDRAW, шаблони з них, готовий файл для замовлення й дизайну
 │   ├── productCategories.ts   # CRUD /admin/product-categories + subcategories
 │   ├── users.ts               # GET /admin/users, GET /admin/users/:id, PATCH info/verification,
 │   │                          # sendUserActivationEmail, apiFetch → POST send-email
@@ -140,7 +141,13 @@ src/
     │   ├── ProductImportModal.tsx # Перегляд змін з Excel перед збереженням, потім фото по одному
     │   ├── AttributesCard.tsx     # Характеристики: рядки «назва: значення» + кнопки з набору категорії
     │   │                          # (GET /admin/products/attribute-sets, набори задає бекенд)
+    │   ├── CorelCard.tsx          # Шаблони Corel товару: для замовлень без імен і з іменами
     │   └── ProductEditPage.tsx
+    ├── corel/
+    │   ├── CorelTemplatesPage.tsx # Файли .cdr і картки шаблонів
+    │   ├── CorelFilePage.tsx      # Один файл: обвести стрічку рамкою, ?template=ID відкриває шаблон
+    │   ├── CorelSheet.tsx         # Аркуш: масштаб, рамка, вибір об'єктів
+    │   └── CorelTemplateForm.tsx  # Назва, написи для імені/класу/школи, товари
     ├── users/
     │   ├── UsersPage.tsx          # Таблиця з колонкою "Тип" (тег Гість/Зареєстрований)
     │   │                          # Зелена галочка (CheckCircleFilled) при verified email/name/phone
@@ -278,6 +285,8 @@ src/
 /products           → ProductsPage
 /products/prices    → PricesPage
 /products/:id       → ProductEditPage
+/products/corel     → CorelTemplatesPage
+/products/corel/:id → CorelFilePage
 /users              → UsersPage
 /users/:id          → UserDetailPage
 /designs                    → SavedDesignsPage
@@ -324,6 +333,7 @@ src/
 Реклама            (/ads)
 Замовлення
 Продукти
+Шаблони Corel      (/products/corel)
 Користувачі
 Збережені дизайни
 Адміни
@@ -534,7 +544,7 @@ src/
 |--------|------|------|
 | GET    | /api/v1/admin/audit-logs | Журнал дій (?entityType, entityId, adminId, action, from, to, page, pageSize) |
 
-**Трековані сутності (25):** Order, Product, User, Admin, Role, Delivery, Supplier, ProductCategory, ProductSubcategory, StockProduct, DeliveryMethod, PaymentMethod, OrderStatus, NotificationTriggerConfig, RibbonColor, RibbonMaterial, RibbonPrintColor, RibbonFont, RibbonPrintType, RibbonEmblem, ConstructorIncompatibility, ConstructorForcedText, Promotion, PromoCode, UserTask
+**Трековані сутності (27):** Order, Product, User, Admin, Role, Delivery, Supplier, ProductCategory, ProductSubcategory, StockProduct, DeliveryMethod, PaymentMethod, OrderStatus, NotificationTriggerConfig, RibbonColor, RibbonMaterial, RibbonPrintColor, RibbonFont, RibbonPrintType, RibbonEmblem, ConstructorIncompatibility, ConstructorForcedText, Promotion, PromoCode, UserTask, CorelFile, CorelTemplate
 **Дії:** Create (snapshot scalar полів), Update (old→new змінених полів), Delete (soft-delete через IsDeleted flag)
 **adminId=null** → "Система" (seeder/background); **adminId=0** → Super Admin
 **Виключені поля:** PasswordHash, IsDeleted (повернення прихованого запису пишеться як «Статус: Прихований → Активний»), CreatedAt, UpdatedAt
@@ -815,6 +825,8 @@ src/
 **Наявність, артикул, вага** (сторінка товару): «Немає в наявності» лишає сторінку на сайті, але замовити товар не можна; «В наявності» прибирає з неї строк виготовлення. Назви в `constants/productAvailability.ts`. Артикул у кожного товару свій, за ним шукає список товарів, він видно в замовленні й на сайті. Вага й розміри однієї запакованої штуки: з них сервер рахує посилку (`order.parcel`), і `WaybillCard` підставляє її в накладну. Якщо в якомусь товарі замовлення їх немає, лишаються звичайні 2 кг і 30×20×12.
 
 **Варіанти** (`VariantsCard`, у списку товарів кнопка «Об'єднати у варіанти»): окремі товари однієї групи, між якими покупець перемикається на сторінці. Зберігаються одразу, `PUT /admin/products/{id}/variants` задає всю групу. Назви кнопок беруться з характеристик «Напис», «Зображення», «Оздоблення», «Колір», «Матеріал», «Колір напису», «Розмір», «Особливості», «Емблема», «Ширина», «Довжина», «Діаметр», а найперше з «Варіант»: це назва, яку задають самі, щоб був один ряд кнопок (список у `ProductVariants.cs` бекенду), тому там мають бути різні значення. У каталозі група має одну картку: популярний варіант або той, що доданий першим. Стрічки згруповано так: один текст (хлопець і дівчина разом), один рік, один вид друку. Значки: один текст, окремо з бантом і без. Дзвоники: однаковий виріб, різні колір, оздоблення або діаметр. Прапорці й аксесуари: однаковий виріб, з написом і без разом.
+
+**Шаблони Corel** (`pages/corel/`, право `products`): файли `.cdr` майстерні, у яких адмін обводить стрічки рамкою. Як у Corel, береться лише те, що лежить у рамці повністю; рамка, яка зачіпає вже вибране, змінює цей самий шаблон, інша починає новий. Імʼя, клас і школу `utils/corelTemplate.ts` знаходить за написами-зразками («Прізвище ім'я», «11 клас», «Ваш ліцей»), назву за номером ліворуч («№12»), і за цим номером пропонує товари. Кнопка «Файл Corel» (`components/corel/CorelButton.tsx`) є в позиції замовлення, коли `item.hasCorel`, і в дизайні стрічки. Файл складає бекенд (правила в його CLAUDE.md), картинки приходять з авторизацією, тому їх показує `CorelPicture`, а не звичайний `<img>`. Шрифти на картинці залежать від комп'ютера, у файлі вони з шаблону.
 
 **Безкоштовна доставка**: `order.freeDelivery` фіксується при створенні замовлення, у формі накладної вона обирає «Доставку платить: Магазин». Способи оплати вмикаються в «Методи оплати» (накладний платіж зараз вимкнено).
 

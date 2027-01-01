@@ -89,6 +89,8 @@ export interface AdminOrderItem {
   ribbonCustomization: RibbonCustomization | null
   badgeCustomization?: BadgeCustomization | null
   certificateCustomization?: CertificateCustomization | null
+  /** Whether a CorelDRAW file can be made: false for a ribbon whose product has no template, nothing for other goods */
+  hasCorel?: boolean | null
 }
 
 export interface OrderPayment {
@@ -358,6 +360,8 @@ export interface AdminProductDetail {
   /** All products of the group with this one, empty without a group */
   variants: ProductVariant[]
   package: ProductPackage
+  corelTemplateId?: number | null
+  corelNamedTemplateId?: number | null
   isDeleted: boolean
   isRemoved: boolean
   createdAt: string

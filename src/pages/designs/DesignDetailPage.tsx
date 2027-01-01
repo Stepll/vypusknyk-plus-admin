@@ -4,6 +4,8 @@ import { Button, Card, Descriptions, Popconfirm, Spin, Tag, Table } from 'antd'
 import { ArrowLeftOutlined, DeleteOutlined, HeartOutlined, UserOutlined } from '@ant-design/icons'
 import { getSavedDesign, deleteSavedDesign } from '../../api/designs'
 import type { AdminSavedDesignDetail } from '../../api/types'
+import { getDesignCorel } from '../../api/corel'
+import CorelButton from '../../components/corel/CorelButton'
 import RibbonEditorPreview from '../../components/RibbonEditorPreview'
 import {
   RIBBON_COLORS,
@@ -77,6 +79,7 @@ export default function DesignDetailPage() {
             })}
           </p>
         </div>
+        <CorelButton load={() => getDesignCorel(design.id)} fileName={`Дизайн ${design.designName}`} />
         <Popconfirm
           title="Видалити дизайн?"
           description="Дію не можна скасувати."

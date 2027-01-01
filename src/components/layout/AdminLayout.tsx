@@ -68,7 +68,7 @@ const ROUTE_KEYS = [
   '/settings/roles',
   '/settings/suppliers',
   '/designs', '/admins', '/warehouse', '/deliveries', '/chats', '/history',
-  '/orders', '/products', '/users', '/metrics', '/ads',
+  '/orders', '/products/corel', '/products', '/users', '/metrics', '/ads',
 ]
 
 type MenuItem = {
@@ -85,6 +85,7 @@ const ALL_MENU_ITEMS: MenuItem[] = [
   { key: '/ads', icon: <NotificationOutlined />, label: 'Реклама', pageKey: 'ads' },
   { key: '/orders', icon: <ShoppingCartOutlined />, label: 'Замовлення', pageKey: 'orders' },
   { key: '/products', icon: <AppstoreOutlined />, label: 'Продукти', pageKey: 'products' },
+  { key: '/products/corel', icon: <PrinterOutlined />, label: 'Шаблони Corel', pageKey: 'products' },
   { key: '/users', icon: <TeamOutlined />, label: 'Користувачі', pageKey: 'users' },
   { key: '/designs', icon: <HeartOutlined />, label: 'Збережені дизайни', pageKey: 'designs' },
   { key: '/admins', icon: <CrownOutlined />, label: 'Адміни', pageKey: 'admins' },

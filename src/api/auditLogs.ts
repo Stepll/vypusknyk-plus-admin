@@ -56,6 +56,8 @@ export const AUDIT_ENTITY_TYPES: Record<string, string> = {
   PromoCode: 'Промокод',
   UserTask: 'Завдання',
   OrderPayment: 'Оплата замовлення',
+  CorelFile: 'Файл Corel',
+  CorelTemplate: 'Шаблон Corel',
   AdCampaign: 'Реклама',
 };
 
@@ -88,6 +90,10 @@ export const AUDIT_FIELD_NAMES: Record<string, string> = {
   Regions: 'Області (коди Google)',
   Availability: 'Наявність',
   VariantGroup: 'Група варіантів',
+  CorelTemplateId: 'Шаблон Corel без імен (ID)',
+  CorelNamedTemplateId: 'Шаблон Corel з іменами (ID)',
+  FileId: 'Файл Corel (ID)',
+  Size: 'Розмір, байтів',
   WeightGrams: 'Вага, г',
   PackageLengthCm: 'Довжина пакування, см',
   PackageWidthCm: 'Ширина пакування, см',

@@ -7,7 +7,9 @@ import {
   ArrowLeftOutlined, ShoppingOutlined, DownOutlined, RightOutlined,
 } from '@ant-design/icons'
 import { getOrder, ORDER_SOURCES, updateOrderStatus } from '../../api/orders'
+import { getOrderItemCorel } from '../../api/corel'
 import { VISIT_CHANNELS } from '../../api/metrics'
+import CorelButton from '../../components/corel/CorelButton'
 import ConfirmDraftButton from './ConfirmDraftButton'
 import PaymentCard from './PaymentCard'
 import UkrposhtaCard from './UkrposhtaCard'
@@ -15,6 +17,7 @@ import WaybillCard from './WaybillCard'
 import { getOrderStatuses } from '../../api/orderStatuses'
 import type { AdminOrder, AdminOrderItem, BadgeCustomization, CertificateCustomization, NamesData, RibbonCustomization, OrderStatusResponse } from '../../api/types'
 import { PRODUCT_COLORS } from '../../constants/productColors'
+import { authStore } from '../../stores/AuthStore'
 
 const EMAIL_LABELS: Record<string, string> = {
   confirmation: 'Замовлення прийнято',
@@ -131,7 +134,7 @@ function NamesDetails({ nd }: { nd: NamesData }) {
   )
 }
 
-function OrderItemRow({ item }: { item: AdminOrderItem }) {
+function OrderItemRow({ item, order }: { item: AdminOrderItem; order: AdminOrder }) {
   const [expanded, setExpanded] = useState(false)
   const hasDetails = !!(item.ribbonCustomization || item.badgeCustomization || item.certificateCustomization || item.namesData)
   const subtotal = item.quantity * item.price
@@ -158,6 +161,20 @@ function OrderItemRow({ item }: { item: AdminOrderItem }) {
           )}
           {item.namesData && (
             <Tag color="blue" style={{ marginLeft: 4, fontSize: 11 }}>Імена</Tag>
+          )}
+          {item.hasCorel === true && (
+            <div style={{ marginTop: 4 }}>
+              <CorelButton
+                size="small"
+                load={() => getOrderItemCorel(order.id, item.id)}
+                fileName={`${order.orderNumber} ${item.ribbonCustomization?.designName || item.name}`}
+              />
+            </div>
+          )}
+          {item.hasCorel === false && authStore.canOpen('products') && (
+            <div style={{ fontSize: 12 }}>
+              <Link to={`/products/${item.productId}`} style={{ color: '#8c8c8c' }}>Виберіть шаблон Corel, щоб мати файл для друку</Link>
+            </div>
           )}
         </div>
         <span style={{ color: '#8c8c8c', fontSize: 13, width: 60, textAlign: 'center' }}>
@@ -308,7 +325,7 @@ export default function OrderDetailPage() {
             </div>
 
             {order.items.map(item => (
-              <OrderItemRow key={item.id} item={item} />
+              <OrderItemRow key={item.id} item={item} order={order} />
             ))}
 
             {/* Subtotal + discounts + total */}

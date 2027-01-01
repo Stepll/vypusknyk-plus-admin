@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom'
 import { productsStore } from '../../stores/ProductsStore'
 import { getProductsExcel, importProducts } from '../../api/productImport'
 import type { ImportResult, ImportSheet } from '../../api/productImport'
+import { saveFile } from '../../utils/saveFile'
 import { readSheets } from '../../utils/readSheets'
 import type { AdminProduct } from '../../api/types'
 import { PRODUCT_AVAILABILITY } from '../../constants/productAvailability'
@@ -100,14 +101,6 @@ const STATUS_FILTER = [
   { value: 'active', label: 'Активні' },
   { value: 'hidden', label: 'Приховані' },
 ]
-
-const saveFile = (file: Blob, name: string) => {
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(file)
-  link.download = name
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
-}
 
 const ProductsPage = observer(() => {
   const navigate = useNavigate()
