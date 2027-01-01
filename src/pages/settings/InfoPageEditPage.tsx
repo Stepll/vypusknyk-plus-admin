@@ -13,6 +13,7 @@ const SLUG_LABELS: Record<string, string> = {
   terms: 'Умови використання',
   delivery: 'Доставка та оплата',
   faq: 'Питання та відповіді',
+  returns: 'Повернення та обмін',
 }
 
 export default function InfoPageEditPage() {

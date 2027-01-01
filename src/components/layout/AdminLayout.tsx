@@ -47,6 +47,7 @@ const ROUTE_KEYS = [
   '/settings/info-pages/terms',
   '/settings/info-pages/delivery',
   '/settings/info-pages/faq',
+  '/settings/info-pages/returns',
   '/settings/info-pages',
   '/settings/notifications',
   '/settings/app',
@@ -137,6 +138,7 @@ const ALL_MENU_ITEMS: MenuItem[] = [
           { key: '/settings/info-pages/terms', icon: <FileTextOutlined />, label: 'Умови використання', pageKey: 'settings.info-pages' },
           { key: '/settings/info-pages/delivery', icon: <FileTextOutlined />, label: 'Доставка та оплата', pageKey: 'settings.info-pages' },
           { key: '/settings/info-pages/faq', icon: <FileTextOutlined />, label: 'Питання та відповіді', pageKey: 'settings.info-pages' },
+          { key: '/settings/info-pages/returns', icon: <FileTextOutlined />, label: 'Повернення та обмін', pageKey: 'settings.info-pages' },
         ],
       },
       {
