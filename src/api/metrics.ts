@@ -44,6 +44,10 @@ export interface MetricsResponse {
   countingSince?: string
   sources: { source: OrderSource; orders: number; paid: number; total: number }[]
   channels: MetricsChannel[]
+  /** The way to an order, in its order: product, cart, checkout, order */
+  steps: { step: string; visits: number }[]
+  /** The first day of the steps */
+  stepsSince?: string
   drafts: { created: number; confirmed: number; paid: number }
   tools: MetricsTool[]
   names: { lists: number; listsWithProblems: number; problems: number }

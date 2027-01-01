@@ -7,6 +7,7 @@ import { AI_CHANNELS, getMetrics, VISIT_CHANNELS } from '../../api/metrics'
 import type { MetricsChannel, MetricsResponse, MetricsTool } from '../../api/metrics'
 import { ORDER_SOURCES } from '../../api/orders'
 import GoogleSearchCard from './GoogleSearchCard'
+import StepsCard from './StepsCard'
 import { presets } from '../../utils/periods'
 import type { Period } from '../../utils/periods'
 
@@ -85,6 +86,8 @@ function Metrics({ data }: { data: MetricsResponse }) {
           </Card>
         </Col>
       ))}
+
+      <Col xs={24}><StepsCard data={data} /></Col>
 
       <Col xs={24} xl={12}>
         <Block title="Замовлення за джерелом" note="Оплачено: надійшла вся потрібна передоплата. Непідтверджені чернетки сюди не входять.">
