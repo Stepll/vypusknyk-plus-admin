@@ -331,24 +331,25 @@ src/
 
 ```
 Дашборд
-Метрики            (/metrics)
-Реклама            (/ads)
 Замовлення
 Продукти
-Шаблони Corel      (/products/corel)
 Користувачі
 Збережені дизайни
-Адміни
 Чати               (/chats)
-Складський облік   (/warehouse)
-Поставки           (/deliveries)
 Історія змін
+Маркетинг ▶
+  Метрики          (/metrics)
+  Реклама          (/ads)
+Склад ▶
+  Складський облік (/warehouse)
+  Поставки         (/deliveries)
 Налаштування ▶
   Категорії товарів
   Методи доставки
   Методи оплати
   Статуси замовлень
   Постачальники           (/settings/suppliers)
+  Адміни                  (/admins)
   Ролі
   Інформаційні сторінки ▶
     Політика конфіденційності  (/settings/info-pages/privacy)
@@ -356,6 +357,7 @@ src/
     Доставка та оплата          (/settings/info-pages/delivery)
     Питання та відповіді        (/settings/info-pages/faq)
     Повернення та обмін         (/settings/info-pages/returns)
+  Шаблони Corel           (/products/corel)
   Конструктор ▶
     Кольори          (/settings/constructor/colors)
     Матеріали        (/settings/constructor/materials)

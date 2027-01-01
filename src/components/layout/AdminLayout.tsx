@@ -81,18 +81,30 @@ type MenuItem = {
 
 const ALL_MENU_ITEMS: MenuItem[] = [
   { key: '/', icon: <DashboardOutlined />, label: 'Дашборд', pageKey: 'dashboard' },
-  { key: '/metrics', icon: <LineChartOutlined />, label: 'Метрики', pageKey: 'dashboard' },
-  { key: '/ads', icon: <NotificationOutlined />, label: 'Реклама', pageKey: 'ads' },
   { key: '/orders', icon: <ShoppingCartOutlined />, label: 'Замовлення', pageKey: 'orders' },
   { key: '/products', icon: <AppstoreOutlined />, label: 'Продукти', pageKey: 'products' },
-  { key: '/products/corel', icon: <PrinterOutlined />, label: 'Шаблони Corel', pageKey: 'products' },
   { key: '/users', icon: <TeamOutlined />, label: 'Користувачі', pageKey: 'users' },
   { key: '/designs', icon: <HeartOutlined />, label: 'Збережені дизайни', pageKey: 'designs' },
-  { key: '/admins', icon: <CrownOutlined />, label: 'Адміни', pageKey: 'admins' },
-  { key: '/warehouse', icon: <InboxOutlined />, label: 'Складський облік', pageKey: 'warehouse' },
-  { key: '/deliveries', icon: <TruckOutlined />, label: 'Поставки', pageKey: 'deliveries' },
   { key: '/chats', icon: <MessageOutlined />, label: 'Чати', pageKey: 'chats' },
   { key: '/history', icon: <HistoryOutlined />, label: 'Історія змін', pageKey: 'history' },
+  {
+    key: 'marketing',
+    icon: <LineChartOutlined />,
+    label: 'Маркетинг',
+    children: [
+      { key: '/metrics', icon: <LineChartOutlined />, label: 'Метрики', pageKey: 'dashboard' },
+      { key: '/ads', icon: <NotificationOutlined />, label: 'Реклама', pageKey: 'ads' },
+    ],
+  },
+  {
+    key: 'stock',
+    icon: <InboxOutlined />,
+    label: 'Склад',
+    children: [
+      { key: '/warehouse', icon: <InboxOutlined />, label: 'Складський облік', pageKey: 'warehouse' },
+      { key: '/deliveries', icon: <TruckOutlined />, label: 'Поставки', pageKey: 'deliveries' },
+    ],
+  },
   {
     key: 'settings',
     icon: <SettingOutlined />,
@@ -103,6 +115,7 @@ const ALL_MENU_ITEMS: MenuItem[] = [
       { key: '/settings/payment', icon: <CreditCardOutlined />, label: 'Методи оплати', pageKey: 'settings.payment-methods' },
       { key: '/settings/order-statuses', icon: <CheckCircleOutlined />, label: 'Статуси замовлень', pageKey: 'settings.order-statuses' },
       { key: '/settings/suppliers', icon: <ShopOutlined />, label: 'Постачальники', pageKey: 'settings.suppliers' },
+      { key: '/admins', icon: <CrownOutlined />, label: 'Адміни', pageKey: 'admins' },
       { key: '/settings/roles', icon: <SafetyCertificateOutlined />, label: 'Ролі', pageKey: 'settings.roles' },
       { key: '/settings/notifications', icon: <BellOutlined />, label: 'Сповіщення', pageKey: 'settings.notifications' },
       { key: '/settings/app', icon: <SlidersOutlined />, label: 'Налаштування магазину', pageKey: 'settings.app' },
@@ -142,6 +155,7 @@ const ALL_MENU_ITEMS: MenuItem[] = [
           { key: '/settings/info-pages/returns', icon: <FileTextOutlined />, label: 'Повернення та обмін', pageKey: 'settings.info-pages' },
         ],
       },
+      { key: '/products/corel', icon: <PrinterOutlined />, label: 'Шаблони Corel', pageKey: 'products' },
       {
         key: 'constructor',
         icon: <ToolOutlined />,
@@ -205,6 +219,15 @@ function filterMenuItems(items: MenuItem[], pages: string[], isSuperAdmin: boole
 const flattenMenu = (items: MenuItem[]): MenuItem[] =>
   items.flatMap(item => item.children ? flattenMenu(item.children) : [item])
 
+/** Submenus that lead to a page */
+function parentsOf(key: string, items = ALL_MENU_ITEMS): string[] | undefined {
+  for (const item of items) {
+    if (item.key === key) return []
+    const inside = item.children && parentsOf(key, item.children)
+    if (inside) return [item.key, ...inside]
+  }
+}
+
 const PAGES = flattenMenu(ALL_MENU_ITEMS)
 
 // The API enforces the same rules; this only avoids opening a page full of errors
@@ -230,16 +253,13 @@ const AdminLayout = observer(() => {
 
   const selectedKey = pathname === '/' ? '/' : ROUTE_KEYS.find(k => pathname.startsWith(k)) ?? '/'
 
-  const [openKeys, setOpenKeys] = useState<string[]>(() => {
-    if (pathname.startsWith('/settings/constructor/badges')) return ['settings', 'constructor', 'constructor-badges']
-    if (pathname.startsWith('/settings/constructor/certificates')) return ['settings', 'constructor', 'constructor-certificates']
-    if (pathname.startsWith('/settings/constructor')) return ['settings', 'constructor', 'constructor-ribbons']
-    if (pathname.startsWith('/settings/info-pages')) return ['settings', 'info-pages']
-    if (pathname.startsWith('/settings/content')) return ['settings', 'content']
-    if (pathname.startsWith('/settings/promotions') || pathname.startsWith('/settings/promo-codes') || pathname.startsWith('/settings/tasks')) return ['settings', 'discounts']
-    if (pathname.startsWith('/settings')) return ['settings']
-    return []
-  })
+  const [openKeys, setOpenKeys] = useState(() => parentsOf(selectedKey) ?? [])
+  // A page opened by a link from another one shows its place in the menu too
+  const [openedFor, setOpenedFor] = useState(selectedKey)
+  if (openedFor !== selectedKey) {
+    setOpenedFor(selectedKey)
+    setOpenKeys(keys => [...new Set([...keys, ...(parentsOf(selectedKey) ?? [])])])
+  }
 
   const initials = authStore.admin?.fullName?.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) ?? 'A'
 
@@ -269,7 +289,7 @@ const AdminLayout = observer(() => {
         openKeys={openKeys}
         onOpenChange={keys => setOpenKeys(keys as string[])}
         items={menuItems}
-        onClick={({ key }) => { if (!['settings', 'constructor', 'constructor-ribbons', 'constructor-badges', 'info-pages', 'content', 'discounts'].includes(key)) { setNavOpen(false); navigate(key) } }}
+        onClick={({ key }) => { setNavOpen(false); navigate(key) }}
         style={{ background: 'transparent', border: 'none' }}
       />
     </>
