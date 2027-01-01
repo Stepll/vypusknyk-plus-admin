@@ -22,7 +22,9 @@ function warnings(order: OrderBoardCard, to: string): string[] {
   const list: string[] = []
   if (order.paidAmount < order.requiredPrepayment)
     list.push(`Передоплати ще немає: сплачено ${order.paidAmount} з ${order.requiredPrepayment} грн.`)
-  if (to === SHIPPED && !order.hasParcel)
+  if (to === SHIPPED && order.pickup)
+    list.push('Самовивіз: це означає, що замовлення готове і його можна забирати.')
+  else if (to === SHIPPED && !order.hasParcel)
     list.push('У замовлення немає накладної або номера посилки.')
   if (order.hasEmail && !(to === SHIPPED && order.hasParcel))
     list.push('Покупець отримає про це лист, якщо ще не отримував.')

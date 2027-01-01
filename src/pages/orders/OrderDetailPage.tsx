@@ -12,6 +12,7 @@ import { VISIT_CHANNELS } from '../../api/metrics'
 import CorelButton from '../../components/corel/CorelButton'
 import ConfirmDraftButton from './ConfirmDraftButton'
 import PaymentCard from './PaymentCard'
+import PickupCard from './PickupCard'
 import UkrposhtaCard from './UkrposhtaCard'
 import WaybillCard from './WaybillCard'
 import { getOrderStatuses } from '../../api/orderStatuses'
@@ -449,6 +450,7 @@ export default function OrderDetailPage() {
           <PaymentCard order={order} onChanged={reload} />
 
           {!order.isDraft && order.delivery.method === 'nova-poshta' && <WaybillCard order={order} onChanged={reload} />}
+          {!order.isDraft && order.delivery.method === 'pickup' && <PickupCard order={order} />}
           {!order.isDraft && order.delivery.method === 'ukrposhta' && <UkrposhtaCard key={order.trackingNumber ?? ''} order={order} onChanged={reload} />}
         </Col>
       </Row>

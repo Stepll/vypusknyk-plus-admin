@@ -162,6 +162,8 @@ export interface OrderBoardCard {
   hasEmail: boolean
   /** There is a waybill or a parcel number */
   hasParcel: boolean
+  /** The buyer comes for the order, there will be no parcel */
+  pickup: boolean
   items: { name: string; quantity: number }[]
 }
 
