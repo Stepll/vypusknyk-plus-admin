@@ -4,7 +4,7 @@ import {
   Popconfirm, message, Space, Tag,
 } from 'antd'
 import { PrinterOutlined, PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   getRibbonPrintTypes, createRibbonPrintType, updateRibbonPrintType, deleteRibbonPrintType,
 } from '../../../api/ribbonPrintTypes'
@@ -154,7 +154,8 @@ export default function PrintTypesPage() {
           </div>
           <div>
             <h2 style={{ fontSize: 20, fontWeight: 600, color: '#1a1a2e', margin: 0 }}>Типи друку</h2>
-            <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>Способи нанесення у конструкторі</p>
+            <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>Способи нанесення у конструкторі. Вимкнений тип, наприклад плівку на сезон, покупці не бачать, зроблені замовлення лишаються.</p>
+            <p style={{ color: '#8c8c8c', fontSize: 13, margin: 0 }}>Кольори стрічок для 3Д: <Link to="/settings/constructor/rules">Правила</Link>, зніміть галочку з кольору, щоб додати його.</p>
           </div>
         </div>
         <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>Додати</Button>

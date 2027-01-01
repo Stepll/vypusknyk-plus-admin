@@ -735,6 +735,7 @@ src/
 - Контент — Markdown; рендериться через `react-markdown` на клієнтському фронті
 
 **Constructor Rules (правила конструктора):**
+- Види друку: основний фольга. Плівку ховають на сезон вимикачем у «Типи друку». 3Д буває лише на синіх, синьо-жовтих і білих стрічках, інші кольори заборонені правилом `printType 3d → color` (новий колір стрічки теж додати туди, якщо 3Д на ньому немає). Імена на 3Д доклеюють плівкою
 - `ConstructorIncompatibilityResponse` — id, typeA, slugA, typeB, isWarning, message, slugsB: string[]
 - `SaveConstructorIncompatibilityRequest` — typeA, slugA, typeB, isWarning, message, slugsB[]
 - `ConstructorForcedTextResponse` — id, triggerType, triggerSlug, targetField, message, values: string[]
