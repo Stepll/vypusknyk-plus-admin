@@ -38,7 +38,8 @@ function SvgPreviewBox({ url }: { url: string | null }) {
   return (
     <div style={{
       width: 56, height: 56, borderRadius: 8, border: '1px solid #e8e8e8',
-      background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      // Most emblems are black, the 3D one is white
+      background: '#b9c6dc', display: 'flex', alignItems: 'center', justifyContent: 'center',
       overflow: 'hidden',
     }}>
       {url

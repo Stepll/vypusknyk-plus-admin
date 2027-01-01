@@ -52,8 +52,12 @@ const EXTRA_HEX: Record<ExtraTextColor, string> = { white: '#e8e8e8', yellow: '#
 function getRibbonHex(c: RibbonColor) { return RIBBON_COLORS.find(x => x.value === c)?.hex ?? '#dc2626' }
 function getFontFamily(f: Font) { return FONTS.find(x => x.value === f)?.fontFamily ?? '"Times New Roman", serif' }
 
-const EMB_NATIVE_W = 48
-const EMB_NATIVE_H = 52
+interface Field { w: number; h: number }
+const EMBLEM_FIELD: Field = { w: 48, h: 52 }
+/** The only emblem of 3D print, its two pictures are wider. The same numbers as in ribbonLayout.ts of the shop */
+const EMBLEM_3D = 5
+const EMBLEM_3D_LEFT: Field = { w: 94, h: 62 }
+const EMBLEM_3D_RIGHT: Field = { w: 90.5, h: 65 }
 
 type SvgEntry = { inner: string; vbW: number; vbH: number }
 const _svgCache = new Map<string, SvgEntry>()
@@ -64,10 +68,10 @@ function parseSvgViewBox(text: string): { vbW: number; vbH: number } {
   const w = text.match(/\bwidth=["']([\d.]+)["']/)
   const h = text.match(/\bheight=["']([\d.]+)["']/)
   if (w && h) return { vbW: parseFloat(w[1]), vbH: parseFloat(h[1]) }
-  return { vbW: EMB_NATIVE_W, vbH: EMB_NATIVE_H }
+  return { vbW: EMBLEM_FIELD.w, vbH: EMBLEM_FIELD.h }
 }
 
-function EmblemFromUrl({ url, color, opacity = 0.92 }: { url: string; color: string; opacity?: number }) {
+function EmblemFromUrl({ url, color, opacity = 0.92, field = EMBLEM_FIELD }: { url: string; color: string; opacity?: number; field?: Field }) {
   const innerRef = useRef<SVGGElement>(null)
 
   useEffect(() => {
@@ -76,9 +80,9 @@ function EmblemFromUrl({ url, color, opacity = 0.92 }: { url: string; color: str
     const apply = ({ inner, vbW, vbH }: SvgEntry) => {
       const el = innerRef.current
       if (!el) return
-      const scale = Math.min(EMB_NATIVE_W / vbW, EMB_NATIVE_H / vbH)
-      const tx = (EMB_NATIVE_W - vbW * scale) / 2
-      const ty = (EMB_NATIVE_H - vbH * scale) / 2
+      const scale = Math.min(field.w / vbW, field.h / vbH)
+      const tx = (field.w - vbW * scale) / 2
+      const ty = (field.h - vbH * scale) / 2
       el.setAttribute('transform', `translate(${tx},${ty}) scale(${scale})`)
       el.innerHTML = inner
     }
@@ -95,7 +99,7 @@ function EmblemFromUrl({ url, color, opacity = 0.92 }: { url: string; color: str
         apply(entry)
       })
       .catch(() => {})
-  }, [url])
+  }, [url, field])
 
   return (
     <g fill={color} fillOpacity={opacity}>
@@ -104,6 +108,7 @@ function EmblemFromUrl({ url, color, opacity = 0.92 }: { url: string; color: str
   )
 }
 
+// 1-4 can no longer be chosen, ribbons made earlier have them
 function EmblemShape({ k, color, opacity = 0.92 }: { k: number; color: string; opacity?: number }) {
   const p = { fill: color, fillOpacity: opacity }
   switch (k) {
@@ -131,7 +136,6 @@ function EmblemShape({ k, color, opacity = 0.92 }: { k: number; color: string; o
         <path d="M19 10C18 6 21 2 24 2C27 2 30 6 29 10" fillOpacity={0.6} />
       </g>
     )
-    case 5: return <path d="M24 3 L28 15H41L31 23L35 36L24 28L13 36L17 23L7 15H20Z" {...p} />
     // Its file is still loading
     default: return null
   }
@@ -143,8 +147,6 @@ const VBH       = RIBBON_H + 24
 const MAIN_FONT = 78
 const SUB_FONT  = 24
 const EMB_SCALE = 1.7
-const EMB_W     = 48 * EMB_SCALE
-const EMB_H     = 52 * EMB_SCALE
 const GAP       = 14
 const SIDE_PAD  = 50
 const BASE_VBW  = 1000
@@ -181,6 +183,7 @@ export default function RibbonEditorPreview({
   const uid     = useId().replace(/:/g, '')
   const sheenId = `rep-sheen-${uid}`
   const byId    = `rep-by-${uid}`
+  const raisedId = `rep-raised-${uid}`
 
   const mainTextRef = useRef<SVGTextElement>(null)
   const [measuredW, setMeasuredW] = useState(0)
@@ -216,22 +219,25 @@ export default function RibbonEditorPreview({
   const emblemSvgRight = emblemEntry?.svgUrlRight ?? null
 
   const isBlueYellow = color === 'blue-yellow'
-  const is3D            = emblemKey === 5
-  const hasRightEmblem  = emblemSvgRight !== null || is3D
+  const is3D         = emblemKey === EMBLEM_3D
+  const leftField    = is3D ? EMBLEM_3D_LEFT : EMBLEM_FIELD
+  const rightField   = is3D ? EMBLEM_3D_RIGHT : EMBLEM_FIELD
+  const leftW        = leftField.w * EMB_SCALE
+  const rightW       = rightField.w * EMB_SCALE
   const hasName      = Boolean(currentName?.trim())
   const hasClass     = Boolean(classNameProp?.trim())
   const hasSchool    = Boolean(school?.trim())
 
   const textW    = measuredW > 0 ? measuredW : mainText.length * MAIN_FONT * 0.58
-  const contentW = EMB_W + GAP + textW + (hasRightEmblem ? GAP + EMB_W : 0)
+  const contentW = leftW + GAP + textW + (emblemSvgRight ? GAP + rightW : 0)
   const vbw      = Math.max(BASE_VBW, contentW + SIDE_PAD * 2)
   const contentX = (vbw - contentW) / 2
 
-  const embLeftX  = contentX
-  const embY      = RY + (RIBBON_H - EMB_H) / 2
-  const textLeftX = contentX + EMB_W + GAP
+  const leftY     = RY + (RIBBON_H - leftField.h * EMB_SCALE) / 2
+  const rightY    = RY + (RIBBON_H - rightField.h * EMB_SCALE) / 2
+  const textLeftX = contentX + leftW + GAP
   const textCX    = textLeftX + textW / 2
-  const embRightX = contentX + EMB_W + GAP + textW + GAP
+  const embRightX = textLeftX + textW + GAP
 
   const mainY  = RY + (hasName ? 100 : 95)
   const nameX  = textLeftX + textW * 0.365
@@ -262,6 +268,11 @@ export default function RibbonEditorPreview({
               <stop offset="50%" stopColor="#FFD500" />
             </linearGradient>
           )}
+          {is3D && (
+            <filter id={raisedId} x="-5%" y="-10%" width="110%" height="125%">
+              <feDropShadow dx="0" dy="1" stdDeviation="0.9" floodColor="#14203a" floodOpacity="0.5" />
+            </filter>
+          )}
         </defs>
 
         <rect x="6" y={RY + 6} width={vbw - 6} height={RIBBON_H} rx="8" fill={shadowHex} opacity="0.25" />
@@ -274,22 +285,40 @@ export default function RibbonEditorPreview({
 
         <rect x="0" y={RY} width={vbw} height={RIBBON_H} rx="8" fill={`url(#${sheenId})`} />
 
-        <g transform={`translate(${embLeftX}, ${embY}) scale(${EMB_SCALE})`}>
-          {emblemSvgLeft
-            ? <EmblemFromUrl url={emblemSvgLeft} color={textHex} />
-            : <EmblemShape k={emblemKey} color={textHex} />}
-        </g>
-
-        {hasRightEmblem && (
-          <g
-            transform={`translate(${embRightX + EMB_W}, ${embY}) scale(${-EMB_SCALE}, ${EMB_SCALE})`}
-            opacity="0.78"
-          >
-            {emblemSvgRight
-              ? <EmblemFromUrl url={emblemSvgRight} color={textHex} />
+        <g filter={is3D ? `url(#${raisedId})` : undefined}>
+          <g transform={`translate(${contentX}, ${leftY}) scale(${EMB_SCALE})`}>
+            {emblemSvgLeft
+              ? <EmblemFromUrl url={emblemSvgLeft} color={textHex} field={leftField} opacity={is3D ? 1 : undefined} />
               : <EmblemShape k={emblemKey} color={textHex} />}
           </g>
-        )}
+
+          {/* Right emblem is a mirror of the left one, only 3D print has another picture there */}
+          {emblemSvgRight && (
+            <g
+              transform={is3D
+                ? `translate(${embRightX}, ${rightY}) scale(${EMB_SCALE})`
+                : `translate(${embRightX + rightW}, ${rightY}) scale(${-EMB_SCALE}, ${EMB_SCALE})`}
+              opacity={is3D ? undefined : 0.78}
+            >
+              <EmblemFromUrl url={emblemSvgRight} color={textHex} field={rightField} opacity={is3D ? 1 : undefined} />
+            </g>
+          )}
+
+          <text
+            ref={mainTextRef}
+            x={textCX} y={mainY}
+            textAnchor="middle"
+            fontSize={MAIN_FONT}
+            fontFamily={fontFamily}
+            fontStyle="italic"
+            fontWeight="700"
+            fill={textHex}
+            style={{ transition: 'fill 0.2s ease' }}
+            {...(is3D ? { stroke: '#ffffff', strokeWidth: 7, strokeLinejoin: 'round', paintOrder: 'stroke' } : {})}
+          >
+            {mainText}
+          </text>
+        </g>
 
         {hasName && (
           <text
@@ -305,20 +334,6 @@ export default function RibbonEditorPreview({
             {currentName}
           </text>
         )}
-
-        <text
-          ref={mainTextRef}
-          x={textCX} y={mainY}
-          textAnchor="middle"
-          fontSize={MAIN_FONT}
-          fontFamily={fontFamily}
-          fontStyle="italic"
-          fontWeight="700"
-          fill={textHex}
-          style={{ transition: 'fill 0.2s ease' }}
-        >
-          {mainText}
-        </text>
 
         {hasClass && (
           <text

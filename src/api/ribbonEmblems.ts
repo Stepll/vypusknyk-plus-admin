@@ -1,8 +1,9 @@
 import { apiFetch } from './client'
 import type { RibbonEmblemResponse, SaveRibbonEmblemRequest } from './types'
 
-export function getRibbonEmblems(): Promise<RibbonEmblemResponse[]> {
-  return apiFetch('/api/v1/admin/ribbon-emblems')
+/** With deleted ones for orders and designs made earlier */
+export function getRibbonEmblems(withDeleted = false): Promise<RibbonEmblemResponse[]> {
+  return apiFetch(`/api/v1/admin/ribbon-emblems${withDeleted ? '?withDeleted=true' : ''}`)
 }
 
 export function createRibbonEmblem(data: SaveRibbonEmblemRequest): Promise<RibbonEmblemResponse> {

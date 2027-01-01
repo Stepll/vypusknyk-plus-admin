@@ -56,7 +56,7 @@ function RibbonDetails({ rc }: { rc: RibbonCustomization }) {
     emblems.length > 0 && ['Емблема', (
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
         {emblemName(rc.emblemKey)}
-        {picture && <img src={picture} alt="" style={{ width: 32, height: 32, objectFit: 'contain' }} />}
+        {picture && <img src={picture} alt="" style={{ width: 36, height: 36, padding: 2, objectFit: 'contain', background: '#b9c6dc', borderRadius: 4 }} />}
       </span>
     )],
     rc.comment      && ['Коментар',          rc.comment],
